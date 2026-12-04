@@ -491,8 +491,9 @@
       var btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
       var type = v('cfType'), msg = v('cfMsg'), optIn = document.getElementById('cfOptIn').checked;
       var extra = { firstname: first, lastname: v('cfLast'), phone: v('cfPhone') };
-      if (optIn) { extra.email_consent_type = 'express'; extra.email_consent_date = new Date().toISOString().slice(0,10); }
-      if (window.sendLeadToHubSpot) sendLeadToHubSpot(email, 'Contact form' + (type ? ': ' + type : ''), msg, extra);
+      // Only send fields that exist on the HubSpot form, or HubSpot rejects the whole submission.
+      var hsMsg = msg + (optIn ? (msg ? '\n\n' : '') + 'Opted in to email updates on ' + new Date().toISOString().slice(0,10) + ' (website contact form).' : '');
+      if (window.sendLeadToHubSpot) sendLeadToHubSpot(email, 'Contact form' + (type ? ': ' + type : ''), hsMsg, extra);
       function done(){ form.style.display = 'none'; sent.classList.add('show'); }
       fetch('https://formsubmit.co/ajax/' + CONTACT.email, {
         method: 'POST',
@@ -502,5 +503,7 @@
     });
   })();
 </script>
+<!-- HubSpot tracking (website traffic + links visitors to their contact record) -->
+<script type="text/javascript" id="hs-script-loader" async defer src="//js-na3.hs-scripts.com/343665498.js"></script>
 </body>
 </html>

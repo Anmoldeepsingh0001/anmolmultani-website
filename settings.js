@@ -93,7 +93,7 @@ var SOCIAL = {
 //     youtu.be link). Leave '' and that section stays hidden.
 var FEATURED_VIDEO = '';
 
-// 12) HUBSPOT — website leads (guide downloads, blog sign-ups) are copied into
-//     your HubSpot CRM as contacts, tagged Lead Source = Website. FormSubmit
+// 12) HUBSPOT — website leads (contact form, guide downloads, blog sign-ups) go to
+//     HubSpot account 343665498 as contacts, Lead Source = Website. FormSubmit
 //     still emails you as before. Leave formId '' to switch HubSpot off.
 var HUBSPOT = { portalId: '343665498', formId: '610d178f-9cfb-4639-a270-5c496a38f90f' };
