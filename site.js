@@ -398,3 +398,24 @@ if (hasGsap) {
     inner.addEventListener('animationend', function(){ inner.classList.remove('spin'); });
   });
 })();
+
+/* ---- Send a website lead to HubSpot (settings.js → HUBSPOT). Never blocks the
+   page: any failure is ignored and the FormSubmit email still goes out. ---- */
+window.sendLeadToHubSpot = function(email, detail, message, extra){
+  try {
+    if (typeof HUBSPOT === 'undefined' || !HUBSPOT.formId || !email) return;
+    var f = [
+      { objectTypeId: '0-1', name: 'email', value: email },
+      { objectTypeId: '0-1', name: 'lead_source_channel', value: 'website' }
+    ];
+    if (detail)  f.push({ objectTypeId: '0-1', name: 'source_detail', value: detail });
+    if (message) f.push({ objectTypeId: '0-1', name: 'message', value: message });
+    if (extra) Object.keys(extra).forEach(function(k){ if (extra[k]) f.push({ objectTypeId: '0-1', name: k, value: String(extra[k]) }); });
+    var ctx = { pageUri: window.location.href, pageName: document.title };
+    var m = document.cookie.match(/(?:^|; )hubspotutk=([^;]+)/); if (m) ctx.hutk = m[1];
+    fetch('https://api.hsforms.com/submissions/v3/integration/submit/' + HUBSPOT.portalId + '/' + HUBSPOT.formId, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: f, context: ctx })
+    }).catch(function(){});
+  } catch (e) {}
+};

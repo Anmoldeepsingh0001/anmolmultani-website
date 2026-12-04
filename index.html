@@ -34,7 +34,7 @@
 <!-- Inter is only the FALLBACK for non-Apple devices. Apple devices render real SF Pro via the system stack. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <noscript><style>.reveal{opacity:1 !important; transform:none !important}</style></noscript>
-<link rel="stylesheet" href="styles.css?v=5" />
+<link rel="stylesheet" href="styles.css?v=6" />
 <script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <script type="application/ld+json">
 {
@@ -421,6 +421,34 @@
     </a>
   </div>
 
+  <form class="career-form contact-form glass reveal" id="contactForm" novalidate>
+    <div class="cf-row">
+      <input type="text" id="cfFirst" placeholder="First name" required autocomplete="given-name">
+      <input type="text" id="cfLast" placeholder="Last name" autocomplete="family-name">
+    </div>
+    <div class="cf-row">
+      <input type="email" id="cfEmail" placeholder="Email" required autocomplete="email">
+      <input type="tel" id="cfPhone" placeholder="Phone (optional)" autocomplete="tel">
+    </div>
+    <select id="cfType" aria-label="What can I help with?">
+      <option value="">What can I help with?</option>
+      <option>Buying a home</option>
+      <option>Pre-approval</option>
+      <option>Renewal</option>
+      <option>Refinance / debt consolidation</option>
+      <option>Home equity line of credit (HELOC)</option>
+      <option>Reverse mortgage</option>
+      <option>Smith Manoeuvre&trade;</option>
+      <option>Something else</option>
+    </select>
+    <textarea id="cfMsg" placeholder="Tell me a little about your situation (optional)"></textarea>
+    <label class="cf-check"><input type="checkbox" id="cfOptIn"> <span>Yes, email me occasional rate updates and mortgage tips. You can unsubscribe anytime.</span></label>
+    <button class="btn primary" type="submit">Send message</button>
+  </form>
+  <div class="contact-sent glass" id="contactSent">
+    <p class="lead" style="margin:0"><b>Thanks — got it!</b> I&rsquo;ll get back to you within one business day.</p>
+  </div>
+
   <div class="cta-row reveal" style="margin-top:30px">
     <a class="btn primary" data-apply>Start your mortgage application</a>
     <a class="btn ghost" data-book target="_blank" rel="noopener">Book a call</a>
@@ -446,8 +474,33 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="settings.js?v=3"></script>
-<script src="site.js?v=2"></script>
+<script src="settings.js?v=4"></script>
+<script src="site.js?v=4"></script>
 <script src="quick-calc.js?v=2"></script>
+<script>
+  /* Homepage contact form → HubSpot (lead) + FormSubmit (email to Anmol) */
+  (function(){
+    var form = document.getElementById('contactForm'), sent = document.getElementById('contactSent');
+    if(!form) return;
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      var first = v('cfFirst'), email = v('cfEmail');
+      if(!first){ document.getElementById('cfFirst').focus(); return; }
+      if(!email || email.indexOf('@') < 1){ document.getElementById('cfEmail').focus(); return; }
+      var btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
+      var type = v('cfType'), msg = v('cfMsg'), optIn = document.getElementById('cfOptIn').checked;
+      var extra = { firstname: first, lastname: v('cfLast'), phone: v('cfPhone') };
+      if (optIn) { extra.email_consent_type = 'express'; extra.email_consent_date = new Date().toISOString().slice(0,10); }
+      if (window.sendLeadToHubSpot) sendLeadToHubSpot(email, 'Contact form' + (type ? ': ' + type : ''), msg, extra);
+      function done(){ form.style.display = 'none'; sent.classList.add('show'); }
+      fetch('https://formsubmit.co/ajax/' + CONTACT.email, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: 'New website inquiry: ' + first + ' ' + v('cfLast'), name: first + ' ' + v('cfLast'), email: email, phone: v('cfPhone'), topic: type, message: msg, marketing_opt_in: optIn ? 'Yes' : 'No' })
+      }).then(done).catch(done);
+    });
+  })();
+</script>
 </body>
 </html>
