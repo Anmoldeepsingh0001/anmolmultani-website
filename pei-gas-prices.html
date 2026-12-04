@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <noscript><style>.reveal{opacity:1 !important; transform:none !important}</style></noscript>
-<link rel="stylesheet" href="styles.css?v=6" />
+<link rel="stylesheet" href="styles.css?v=7" />
 <script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <style>
   /* ---- PEI gas prices page (page-specific) ---- */
@@ -47,6 +47,19 @@
   .gas-card h3{font-size:1.05rem; font-weight:600}
   .gas-row{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:10px}
   .gas-chart{position:relative}
+  .gas-live{display:inline-flex; align-items:center; gap:9px; margin-top:18px; padding:7px 14px; border-radius:30px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(14px); font-size:.86rem; color:var(--muted)}
+  .gas-live b{color:var(--ink); font-weight:600}
+  .gas-live i{width:8px; height:8px; border-radius:50%; background:#0ca30c; box-shadow:0 0 0 0 rgba(12,163,12,.5); animation:gasPulse 2s infinite}
+  .gas-live.old i{background:#e0a100; animation:none}
+  @keyframes gasPulse{0%{box-shadow:0 0 0 0 rgba(12,163,12,.45)}70%{box-shadow:0 0 0 9px rgba(12,163,12,0)}100%{box-shadow:0 0 0 0 rgba(12,163,12,0)}}
+  @media(prefers-reduced-motion:reduce){.gas-live i{animation:none}}
+  .gas-tools{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .gas-rng{border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:20px; padding:5px 12px; font:inherit; font-size:.82rem; cursor:pointer; transition:.2s}
+  .gas-rng:hover{color:var(--ink); border-color:var(--ink)}
+  .gas-rng.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  .gas-exp{margin-left:4px}
+  .gas-card.gas-max{position:fixed; inset:18px; z-index:2147483000; margin:0; overflow:auto; background:var(--card); box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  body.gas-noscroll{overflow:hidden}
   .gas-chart svg{display:block; width:100%; height:auto; overflow:visible}
   .gas-chart text{fill:var(--muted); font-size:11px; font-family:inherit}
   .gas-tip{position:absolute; pointer-events:none; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 11px; font-size:.82rem; box-shadow:0 8px 24px rgba(0,0,0,.12); display:none; white-space:nowrap; color:var(--ink)}
@@ -200,6 +213,7 @@
   <span class="k-badge">PEI gas prices &middot; Free tool</span>
   <h1 class="hero-title" style="font-size:clamp(2.2rem,5.5vw,4rem)">Is gas going up or down tonight?</h1>
   <p class="hero-sub" style="max-width:640px">Today&rsquo;s PEI pump price and a forecast for the next change, in plain English. Updated automatically from public data.</p>
+  <div class="gas-live" id="gLive" aria-live="polite"><i></i><span>Checking for the latest prices&hellip;</span></div>
 </section>
 
 <section style="padding-top:0"><div class="wrap">
@@ -226,10 +240,17 @@
   <!-- ============ CHART ============ -->
   <div class="gas-card glass reveal">
     <div class="gas-row">
-      <h3>PEI regular gas, last 12 months</h3>
-      <span class="gas-s" id="gRange"></span>
+      <h3 id="gTitle">PEI regular gas, last 12 months</h3>
+      <div class="gas-tools" role="group" aria-label="Chart time range">
+        <button type="button" class="gas-rng" data-m="6">6M</button>
+        <button type="button" class="gas-rng on" data-m="12">1Y</button>
+        <button type="button" class="gas-rng" data-m="24">2Y</button>
+        <button type="button" class="gas-rng" data-m="0">All</button>
+        <button type="button" class="gas-rng gas-exp" id="gExp" aria-label="Expand chart">&#x2922; Expand</button>
+      </div>
     </div>
-    <div id="gChart" class="gas-chart" role="img" aria-label="Line chart of the PEI minimum self-serve regular gasoline price over the last 12 months"></div>
+    <div class="gas-s" id="gRange" style="margin:-4px 0 8px"></div>
+    <div id="gChart" class="gas-chart" role="img" aria-label="Line chart of the PEI minimum self-serve regular gasoline price over time"></div>
     <p class="note" style="margin-top:8px">Minimum self-serve price set by IRAC. Stations can price up to about 1.2&cent; above it.</p>
   </div>
 
@@ -286,7 +307,7 @@
         <div class="gas-k">A side project by</div>
         <h3 style="margin-top:6px">Anmol Multani</h3>
         <p class="gas-role">Mortgage Broker &middot; Clearstone Financial &middot; Charlottetown, PEI</p>
-        <p>By day, I help Islanders buy, renew and refinance their homes. On the side, I build simple, free tools for everyday questions, like &ldquo;should I fill up tonight?&rdquo; This one reads the same public numbers IRAC uses and gives a straight answer. No sign-up, no email, nothing to fill in.</p>
+        <p>By day, I help Islanders buy, renew and refinance their homes. On the side, I build simple, free tools for everyday questions, like &ldquo;should I fill up tonight?&rdquo; This one reads the same public numbers IRAC uses and gives a straight answer. Free to use, no sign-up needed.</p>
         <div class="gas-contact">
           <a href="mailto:info@anmolmultani.ca">info@anmolmultani.ca</a>
           <a href="index.html#contact" id="gBook">Book a call</a>
@@ -294,6 +315,27 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- ============ EMAIL UPDATES SIGN-UP (HubSpot, express consent) ============ -->
+  <div class="book-card glass reveal" id="updates" style="margin-top:70px;max-width:760px;padding:36px">
+    <div class="gas-k">Free email updates</div>
+    <h2 style="font-size:clamp(1.6rem,3.5vw,2.3rem);margin-top:6px">Get PEI gas prices, rates and market news in your inbox</h2>
+    <p class="gas-s" style="margin-top:12px;max-width:640px">I&rsquo;m Anmol Multani, a Mortgage Broker with Clearstone Financial in Charlottetown, PEI. We help Islanders buy their first home, renew, refinance, consolidate debt and use their home equity, working with a wide range of lenders through Mortgage Powered Financial Group. Pick what you&rsquo;d like to hear about and we&rsquo;ll send short, useful updates. No spam.</p>
+    <div class="form" id="uForm" style="margin-top:22px">
+      <input type="text" id="uName" placeholder="First name (optional)" autocomplete="given-name" />
+      <input type="email" id="uEmail" placeholder="Email" autocomplete="email" required />
+      <div class="full" style="display:flex;flex-direction:column;gap:10px">
+        <label class="cf-check"><input type="checkbox" value="gas_prices" class="uTopic"> <span><b>PEI gas price updates</b>: a heads-up when prices are about to change</span></label>
+        <label class="cf-check"><input type="checkbox" value="mortgage_rates" class="uTopic"> <span><b>Mortgage rate updates</b>: when rates move and what it means for you</span></label>
+        <label class="cf-check"><input type="checkbox" value="market_updates" class="uTopic"> <span><b>PEI real estate market updates</b>: prices, trends and first-time buyer news</span></label>
+      </div>
+      <p class="full gas-s" style="font-size:.84rem;margin:0">By ticking a box and pressing Sign me up, you agree to receive these emails from Anmol Multani, Clearstone Financial, Charlottetown, PEI (<a href="mailto:info@anmolmultani.ca">info@anmolmultani.ca</a>). Every email has an unsubscribe link, and you can opt out anytime. See the <a href="privacy.html">Privacy Policy</a>.</p>
+      <p class="full gas-s" style="font-size:.84rem;margin:0"><b>No soliciting.</b> Signing up doesn&rsquo;t mean sales calls or pitches. You&rsquo;ll only get the rate, gas and market news you ticked, and we never sell or share your information.</p>
+      <p class="full" id="uErr" style="display:none;color:#c0392b;font-size:.9rem;margin:0"></p>
+      <div class="full"><button class="btn primary" id="uSubmit" type="button">Sign me up</button></div>
+    </div>
+    <div class="thanks" id="uThanks" style="margin-top:24px"><b>You&rsquo;re subscribed.</b><br><span style="color:var(--muted)">Thanks! Watch your inbox for the next update. You can unsubscribe anytime.</span></div>
   </div>
 
   <!-- ============ SUGGESTIONS (goes to Anmol's inbox via FormSubmit) ============ -->
@@ -434,22 +476,76 @@
     $('gFaqAcc').innerHTML = 'Tested against IRAC&rsquo;s actual prices over the last 12 months, it was off by about ' + a.avg_error_cents + '&cent; on average, and called the direction right ' + a.direction_pct + '% of the time. Big world events and unscheduled changes can throw it off.';
     $('gUpd').textContent = 'Last updated ' + D.updated + ' (Atlantic).';
 
-    drawChart(D.history.filter(function(h){ var cut = new Date(); cut.setFullYear(cut.getFullYear()-1); return h[0] >= cut.toISOString().slice(0,10); }));
+    GD = D; drawRange(); startLive(D.updated);
+  }
+
+  /* ---- chart range + expand ---- */
+  var GD = null, months = 12;
+  var rngNames = {6:'last 6 months', 12:'last 12 months', 24:'last 2 years', 0:'since 2023'};
+  function drawRange(){
+    if (!GD) return;
+    var H = GD.history;
+    if (months){ var cut = new Date(); cut.setMonth(cut.getMonth()-months); var cs = cut.toISOString().slice(0,10); H = H.filter(function(h){ return h[0] >= cs; }); }
+    else if (H.length) rngNames[0] = 'since ' + H[0][0].slice(0,4);
+    $('gTitle').textContent = 'PEI regular gas, ' + rngNames[months];
+    drawChart(H);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.gas-rng[data-m]'), function(b){
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.gas-rng[data-m]'), function(o){ o.classList.remove('on'); });
+      b.classList.add('on'); months = +b.getAttribute('data-m'); drawRange();
+    });
+  });
+  var card = $('gChart').closest('.gas-card'), exp = $('gExp');
+  var holder = document.createComment('gas-chart-home');
+  function setMax(on){
+    // Move the card to <body> while expanded so no parent animation/stacking can sit on top of it.
+    if (on && !holder.parentNode){ card.parentNode.insertBefore(holder, card); document.body.appendChild(card); }
+    if (!on && holder.parentNode){ holder.parentNode.insertBefore(card, holder); holder.parentNode.removeChild(holder); }
+    card.classList.toggle('gas-max', on); document.body.classList.toggle('gas-noscroll', on);
+    exp.innerHTML = on ? '&#x2715; Close' : '&#x2922; Expand'; exp.setAttribute('aria-label', on ? 'Close expanded chart' : 'Expand chart');
+    drawRange();
+  }
+  exp.addEventListener('click', function(){ setMax(!card.classList.contains('gas-max')); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && card.classList.contains('gas-max')) setMax(false); });
+
+  /* ---- live "last updated" timer (data is checked hourly) ---- */
+  function parseHfx(s){
+    var u = new Date(s.replace(' ', 'T') + ':00Z');
+    var asH = new Date(u.toLocaleString('en-US', {timeZone:'America/Halifax'})), asU = new Date(u.toLocaleString('en-US', {timeZone:'UTC'}));
+    return new Date(u.getTime() + (asU - asH));
+  }
+  function startLive(s){
+    var el = $('gLive'); if (!el || !s) return;
+    var at = parseHfx(s);
+    function ago(){
+      var m = Math.max(0, Math.round((Date.now() - at.getTime())/60000)), txt;
+      if (m < 1) txt = 'just now'; else if (m < 60) txt = m + ' min ago';
+      else if (m < 1440) txt = Math.floor(m/60) + ' hr ' + (m%60 ? (m%60) + ' min ' : '') + 'ago';
+      else txt = Math.floor(m/1440) + ' day' + (m >= 2880 ? 's' : '') + ' ago';
+      el.classList.toggle('old', m > 1440);
+      el.innerHTML = '<i></i><span>Prices updated <b>' + txt + '</b> &middot; ' +
+        at.toLocaleString('en-CA', {timeZone:'America/Halifax', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) +
+        ' &middot; we check for new data every hour</span>';
+    }
+    ago(); setInterval(ago, 30000);
   }
 
   function drawChart(H){
     var el = $('gChart'); if (!H.length) return;
     var css = function(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); };
-    var W = el.clientWidth || 900, Ht = W < 560 ? 220 : 280, m = {l:40, r:12, t:12, b:26};
+    var big = el.closest('.gas-max'), W = el.clientWidth || 900, Ht = big ? Math.max(300, Math.min(window.innerHeight - 230, W*0.55)) : (W < 560 ? 220 : 280), m = {l:40, r:12, t:12, b:26};
     var t = function(s){ return new Date(s + 'T12:00:00').getTime(); };
     var now = Date.now(), x0 = t(H[0][0]), x1 = Math.max(t(H[H.length-1][0]), now);
     var vs = H.map(function(h){ return h[1]; }), y0 = Math.min.apply(0, vs), y1 = Math.max.apply(0, vs), pad = (y1-y0)*.1 || 3; y0 -= pad; y1 += pad;
     var X = function(v){ return m.l + (v-x0)/(x1-x0)*(W-m.l-m.r); }, Y = function(v){ return m.t + (1-(v-y0)/(y1-y0))*(Ht-m.t-m.b); };
     var g = '', step = (y1-y0) > 60 ? 20 : 10;
     for (var v = Math.ceil(y0/step)*step; v <= y1; v += step) g += '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+css('--line')+'"/><text x="'+(m.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';
+    var spanM = (x1 - x0) / 2.63e9, every = spanM > 30 ? (W < 560 ? 12 : 6) : spanM > 14 ? (W < 560 ? 6 : 3) : spanM > 7 ? (W < 560 ? 3 : 2) : 1;
     var d0 = new Date(x0); d0.setDate(1); d0.setMonth(d0.getMonth()+1);
-    for (var d = new Date(d0); d.getTime() <= x1; d.setMonth(d.getMonth() + (W < 560 ? 3 : 2)))
-      g += '<text x="'+X(d.getTime())+'" y="'+(Ht-6)+'" text-anchor="middle">'+d.toLocaleDateString('en-CA',{month:'short'})+'</text>';
+    while (d0.getMonth() % every) d0.setMonth(d0.getMonth()+1);
+    for (var d = new Date(d0); d.getTime() <= x1; d.setMonth(d.getMonth() + every))
+      g += '<text x="'+X(d.getTime())+'" y="'+(Ht-6)+'" text-anchor="middle">'+d.toLocaleDateString('en-CA', spanM > 14 ? {month:'short', year:'2-digit'} : {month:'short'})+'</text>';
     var p = '';
     H.forEach(function(h, i){ var x = X(t(h[0])), y = Y(h[1]); p += i ? 'H'+x+'V'+y : 'M'+x+','+y; });
     p += 'H' + X(x1);
@@ -474,7 +570,7 @@
     svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, {passive:true});
     svg.addEventListener('mouseleave', function(){ tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); });
   }
-  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ fetch('gas-prices.json').then(function(r){return r.json();}).then(function(D){ var cut=new Date(); cut.setFullYear(cut.getFullYear()-1); drawChart(D.history.filter(function(h){return h[0]>=cut.toISOString().slice(0,10);})); }); }, 250); });
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(drawRange, 200); });
 })();
 </script>
 <script>
@@ -514,6 +610,32 @@
   });
 </script>
 <!-- HubSpot tracking (website traffic + links visitors to their contact record) -->
+<script>
+  /* Gas page email-updates sign-up → HubSpot (express consent + chosen topics) + FormSubmit notice */
+  (function(){
+    var btn = document.getElementById('uSubmit'); if(!btn) return;
+    btn.addEventListener('click', function(){
+      var email = document.getElementById('uEmail').value.trim();
+      var name = document.getElementById('uName').value.trim();
+      var topics = Array.prototype.slice.call(document.querySelectorAll('.uTopic:checked')).map(function(c){ return c.value; });
+      var err = document.getElementById('uErr');
+      function fail(m){ err.textContent = m; err.style.display = 'block'; }
+      if(!email || email.indexOf('@') < 1) return fail('Please enter a valid email.');
+      if(!topics.length) return fail('Please tick at least one type of update.');
+      err.style.display = 'none'; btn.disabled = true; btn.textContent = 'Signing you up…';
+      var labels = { gas_prices: 'Gas prices', mortgage_rates: 'Mortgage rates', market_updates: 'Market updates' };
+      if (window.sendLeadToHubSpot) sendLeadToHubSpot(email, 'Gas page: email updates', '', {
+        firstname: name, email_topics: topics.join(';'),
+        email_consent_type: 'express', email_consent_date: new Date().toISOString().slice(0,10)
+      });
+      function done(){ document.getElementById('uForm').style.display = 'none'; document.getElementById('uThanks').style.display = 'block'; }
+      fetch('https://formsubmit.co/ajax/' + CONTACT.email, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: 'New email subscriber (gas page)', name: name, email: email, updates: topics.map(function(t){ return labels[t]; }).join(', ') })
+      }).then(done).catch(done);
+    });
+  })();
+</script>
 <script type="text/javascript" id="hs-script-loader" async defer src="//js-na3.hs-scripts.com/343665498.js"></script>
 </body>
 </html>

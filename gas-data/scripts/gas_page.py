@@ -32,7 +32,7 @@ def build():
     market = T.read_csv(T.MARKET_CSV)
     pred, _pts = T.predict(irac, market, [])
     cur = [r for r in irac if T.d(r["date"]) <= T.today()][-1]
-    hist = [[r["date"], float(r["reg_min"])] for r in irac if r["date"] >= "2025-01-01" and T.d(r["date"]) <= T.today()]
+    hist = [[r["date"], float(r["reg_min"])] for r in irac if r["date"] >= "2023-01-01" and T.d(r["date"]) <= T.today()]
     data = {
         "current": {"date": cur["date"], "min": float(cur["reg_min"]), "max": float(cur["reg_max"]),
                     "diesel": float(cur["dsl_min"]), "rack": float(cur["reg_rack"]), "faa": float(cur["reg_faa"]),
