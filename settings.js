@@ -83,7 +83,7 @@ var LENDERS = [
 // 10) SOCIAL LINKS — shown as icons in the footer. Leave any value '' to
 //     hide that icon entirely.
 var SOCIAL = {
-  instagram: 'https://www.instagram.com/anmolmultani.ca/',
+  instagram: 'https://www.instagram.com/multanifinance/',
   tiktok: 'https://www.tiktok.com/@anmolmultani.ca',
   youtube: 'https://www.youtube.com/@anmol.finance'
 };
