@@ -220,13 +220,14 @@
       "SSENSE",
       "Google Shopping"
     ],
-    "size": "Men's W32, regular length",
+    "size": "Men's M32, regular length",
     "target": null,
     "qty": 1,
     "added": "2026-12-16T15:35:37",
     "active": true,
     "status": "ready",
-    "url": ""
+    "url": "",
+    "link": ""
   },
   {
     "id": "hunt-washed-tees",
