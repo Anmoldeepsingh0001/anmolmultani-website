@@ -8,7 +8,8 @@
     "added": "2026-11-26T18:52:54",
     "active": true,
     "category": "Shoes",
-    "qty": 1
+    "qty": 1,
+    "drop": 20
   },
   {
     "id": "prada-paradigme",
@@ -34,5 +35,290 @@
     "added": "2026-12-16T19:25:43",
     "active": true,
     "status": "ready"
+  },
+  {
+    "id": "hunt-mens-cologne",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Fragrance",
+    "name": "Men's designer & niche cologne",
+    "details": "Men's designer and niche fragrances (EDP, EDT, parfum, full-size bottles only, no testers, minis or gift sets unless the full bottle alone is cheaper). Brands like Dior, Chanel, YSL, Prada, Armani, Tom Ford, Creed, Parfums de Marly, Maison Francis Kurkdjian, Le Labo, Byredo, Valentino, Versace, Jean Paul Gaultier.",
+    "brands": [
+      "Dior",
+      "Chanel",
+      "YSL",
+      "Prada",
+      "Armani",
+      "Tom Ford",
+      "Creed",
+      "Parfums de Marly",
+      "Maison Francis Kurkdjian",
+      "Le Labo",
+      "Byredo",
+      "Valentino",
+      "Versace",
+      "Jean Paul Gaultier"
+    ],
+    "stores": [
+      "Sephora.ca",
+      "Shoppers Drug Mart / Beauty Boutique",
+      "Amazon.ca (sold by Amazon)",
+      "brand's own Canadian site",
+      "Google Shopping"
+    ],
+    "size": "",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-tv-65",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Tech",
+    "name": "TV 65 inch or bigger",
+    "details": "New (not refurbished or open box) 4K TVs, 65 inches or larger, from Samsung, LG, Sony, TCL, Hisense. OLED, QLED and Mini-LED preferred.",
+    "brands": [
+      "Samsung",
+      "LG",
+      "Sony",
+      "TCL",
+      "Hisense"
+    ],
+    "stores": [
+      "Best Buy",
+      "Costco.ca",
+      "Walmart.ca",
+      "Amazon.ca (sold by Amazon)",
+      "Visions",
+      "The Brick",
+      "Google Shopping"
+    ],
+    "size": "65\"+",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-sneakers",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Shoes",
+    "name": "Men's sneakers: Jordan, Nike, New Balance, chunky",
+    "details": "Men's sneakers in stock in size 9, 9.5 or 10: Air Jordan, Nike (Dunk, Air Max, Air Force 1 and similar), New Balance (550, 990, 9060, 2002R and similar) and chunky-style men's sneakers from reputable brands.",
+    "brands": [
+      "Jordan",
+      "Nike",
+      "New Balance",
+      "Adidas",
+      "Asics"
+    ],
+    "stores": [
+      "Nike.com/ca",
+      "New Balance Canada",
+      "Foot Locker",
+      "SportChek",
+      "Sporting Life",
+      "Champs",
+      "Hudson's Bay",
+      "SSENSE",
+      "Google Shopping"
+    ],
+    "size": "9, 9.5 or 10",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-socks",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Clothing",
+    "name": "Men's cotton socks, white or black",
+    "details": "Men's cotton crew or ankle socks, plain white or plain black, no heavy prints (a small logo is fine), multipacks. Reputable brands (Nike, H&M, Zara, Uniqlo, Calvin Klein, Adidas) or well-rated brands with 4.3+ stars and many reviews.",
+    "brands": [
+      "Nike",
+      "H&M",
+      "Zara",
+      "Uniqlo",
+      "Calvin Klein",
+      "Adidas"
+    ],
+    "stores": [
+      "Nike.com/ca",
+      "H&M Canada",
+      "Zara Canada",
+      "Uniqlo Canada",
+      "Amazon.ca",
+      "SportChek",
+      "Google Shopping"
+    ],
+    "size": "Men's (fits shoe 9-10)",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-ck-underwear",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Clothing",
+    "name": "Calvin Klein low-rise trunks",
+    "details": "Calvin Klein men's low-rise trunks, size Medium, single or multipacks (cotton stretch, microfibre or similar).",
+    "brands": [
+      "Calvin Klein"
+    ],
+    "stores": [
+      "Calvin Klein Canada",
+      "Hudson's Bay",
+      "Amazon.ca (sold by Amazon)",
+      "Simons",
+      "Winners/Marshalls online",
+      "Google Shopping"
+    ],
+    "size": "M",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-barrel-jeans",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Clothing",
+    "name": "Men's barrel jeans, waist 32",
+    "details": "Men's barrel-leg (curved leg) jeans, regular length (not cropped), waist 32, in stock in that size. Reputable brands like Levi's, Abercrombie, Zara, H&M, Uniqlo, AGOLDE, Gap.",
+    "brands": [
+      "Levi's",
+      "Abercrombie & Fitch",
+      "Zara",
+      "H&M",
+      "Uniqlo",
+      "AGOLDE",
+      "Gap"
+    ],
+    "stores": [
+      "Levi's Canada",
+      "Abercrombie Canada",
+      "Zara Canada",
+      "H&M Canada",
+      "Uniqlo Canada",
+      "Gap Canada",
+      "SSENSE",
+      "Google Shopping"
+    ],
+    "size": "W32, regular length",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-washed-tees",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Clothing",
+    "name": "Baggy washed oversized t-shirts",
+    "details": "Men's baggy, oversized, boxy t-shirts with a washed or vintage-wash look (garment-dyed, acid/stone wash, faded). Plain or small logo.",
+    "brands": [
+      "Uniqlo",
+      "H&M",
+      "Zara",
+      "Abercrombie & Fitch",
+      "YoungLA",
+      "Lululemon"
+    ],
+    "stores": [
+      "Uniqlo Canada",
+      "H&M Canada",
+      "Zara Canada",
+      "Abercrombie Canada",
+      "YoungLA",
+      "Lululemon Canada",
+      "Google Shopping"
+    ],
+    "size": "M or L",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-lululemon-youngla",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Clothing",
+    "name": "Lululemon & YoungLA men's",
+    "details": "Men's Lululemon (including We Made Too Much markdowns) and YoungLA clothing with big markdowns: tees, joggers, shorts, hoodies, pants.",
+    "brands": [
+      "Lululemon",
+      "YoungLA"
+    ],
+    "stores": [
+      "Lululemon Canada (We Made Too Much)",
+      "YoungLA",
+      "Google Shopping"
+    ],
+    "size": "M",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-pleated-trousers",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Clothing",
+    "name": "Men's pleated tailored trousers, regular fit",
+    "details": "Men's pleated tailored dress trousers, regular fit (not loose, not baggy, not skinny), waist 32.",
+    "brands": [
+      "Zara",
+      "H&M",
+      "Uniqlo",
+      "Banana Republic",
+      "Abercrombie & Fitch",
+      "Massimo Dutti",
+      "Club Monaco",
+      "COS"
+    ],
+    "stores": [
+      "Zara Canada",
+      "H&M Canada",
+      "Uniqlo Canada",
+      "Banana Republic Canada",
+      "Massimo Dutti Canada",
+      "Club Monaco",
+      "COS",
+      "Google Shopping"
+    ],
+    "size": "W32",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
   }
 ]

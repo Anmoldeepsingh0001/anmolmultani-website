@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Send price-drop alerts (email + optional text via carrier email-to-SMS). Stdlib only.
+"""Send price-drop and deal-hunt alerts by email. Stdlib only. No texts.
 
-Env: GMAIL_USER, GMAIL_APP_PASSWORD, ALERT_EMAIL_TO, ALERT_SMS_TO.
+Env: GMAIL_USER, GMAIL_APP_PASSWORD, ALERT_EMAIL_TO.
 Missing GMAIL_USER / GMAIL_APP_PASSWORD -> prints a note and exits 0.
   python3 .github/deal-finder/notify.py [--dry-run]
 """
 import os, smtplib, ssl, sys
-from datetime import datetime
 from email.message import EmailMessage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +35,8 @@ def cb_line(x):
 
 
 def email_for(a):
+    if a.get("kind") == "hunt":
+        return hunt_email_for(a)
     subject = f"Price drop: {a['name']} — {money(a['effective'])} at {a['store']}"
     lines = [
         a["name"] + (f" (size {a['size']})" if a.get("size") else ""),
@@ -62,12 +63,29 @@ def email_for(a):
     return subject, "\n".join(lines)
 
 
-def sms_for(a):
-    msg = f"{a['name']} {money(a['effective'])} at {a['store']} {a['url']}"
-    if len(msg) >= 140:
-        short = a["name"][:max(10, 139 - len(f" {money(a['effective'])} at {a['store']} {a['url']}"))]
-        msg = f"{short} {money(a['effective'])} at {a['store']} {a['url']}"
-    return msg[:139]
+def hunt_email_for(a):
+    ds = a["deals"]
+    if len(ds) == 1:
+        d = ds[0]
+        subject = f"Deal: {round(d['pct_off'])}% off {d['product']} at {d['store']}"
+    else:
+        subject = f"{len(ds)} deals: {a['name']}"
+    lines = [a["name"] + (f" (size {a['size']})" if a.get("size") else ""), ""]
+    for n, d in enumerate(ds, 1):
+        lines += [
+            f"{n}. {d['product']}",
+            f"   Store: {d['store']}" + (GOOGLE_NOTE if d.get("source") == "google" else ""),
+            f"   Price: {money(d['price'])}  (was {money(d['regular'])}, {round(d['pct_off'])}% off)",
+        ]
+        if d.get("shipping") is not None or d.get("ship_note"):
+            lines.append(f"   Shipping to Charlottetown: {ship_line(d)}")
+        if d.get("cashback_pct"):
+            lines.append(f"   Cash back: {cb_line(d)}")
+        if d.get("promo"):
+            lines.append(f"   Promo: {d['promo']}")
+        lines += [f"   Link: {d['url']}", ""]
+    lines.append("Check the price and size on the page before you buy.")
+    return subject, "\n".join(lines)
 
 
 def main():
@@ -75,7 +93,6 @@ def main():
     user = os.environ.get("GMAIL_USER", "").strip()
     pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
     to_email = os.environ.get("ALERT_EMAIL_TO", "").strip()
-    to_sms = os.environ.get("ALERT_SMS_TO", "").strip()
     if not dry and (not user or not pw):
         print("GMAIL_USER / GMAIL_APP_PASSWORD not set; skipping alerts.")
         return 0
@@ -103,22 +120,16 @@ def main():
     try:
         for a in due:
             subject, body = email_for(a)
-            sms = sms_for(a) if to_sms or dry else None
             if dry:
                 print("---- EMAIL ----\nSubject:", subject, "\n\n" + body)
-                if sms:
-                    print("---- SMS (%d chars) ----\n%s" % (len(sms), sms))
                 continue
             try:
                 send(to_email, subject, body)
-                if to_sms:
-                    try:
-                        send(to_sms, "", sms)
-                    except Exception as e:  # text is best effort
-                        print(f"SMS failed for {a['item']}: {type(e).__name__}")
-                sent = deals.load(deals.ALERTS, {})
-                sent[a["item"]] = {"price": a["effective"], "ts": datetime.now().isoformat(timespec="seconds")}
-                deals.save(deals.ALERTS, sent)  # same as: deals.py mark-alerted
+                if a.get("kind") == "hunt":  # one alert key per product URL
+                    for d in a["deals"]:
+                        deals.mark_alerted(a["item"], d["effective"], d["url"])
+                else:
+                    deals.mark_alerted(a["item"], a["effective"])
                 print("alerted", a["item"], a["effective"])
             except Exception as e:
                 failed += 1

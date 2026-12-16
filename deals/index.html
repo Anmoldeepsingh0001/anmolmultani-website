@@ -316,7 +316,9 @@ function items() {
 const eff = r => r ? (r.effective ?? r.price) : null;
 const deal = it => eff(it.best);
 const baseOf = it => { const b = it.baseline ?? it.regular; return b > 0 ? b : null; };
-function dropPct(it) { const p = deal(it), b = baseOf(it); return p != null && b ? (b - p) / b * 100 : null; }
+const isHunt = it => it.kind === 'hunt';
+const prodOf = r => r ? (r.product || r.title || '') : '';
+function dropPct(it) { if (isHunt(it) && it.best?.pct_off != null) return it.best.pct_off; const p = deal(it), b = baseOf(it); return p != null && b ? (b - p) / b * 100 : null; }
 const imgOf = it => it.image || it.best?.image || (it.latest || []).find(r => r.image)?.image || '';
 const urlOf = it => it.url || it.link || '';
 function bestRec(it) { const b = it.best; if (!b) return null; return (it.latest || []).find(r => r.store === b.store && (r.url === b.url || !b.url)) || b; }
@@ -418,8 +420,10 @@ function countUp(el) {
 function card(it, i) {
   const b = it.best, p = deal(it), base = baseOf(it), d = dropPct(it), r = bestRec(it), q = Number(it.qty) || 1;
   const busy = (!b && (running || pending[it.id])) || (pending[it.id] && running);
-  const sub = [it.size && 'Size ' + it.size, it.details, q > 1 && '×' + q].filter(Boolean).join(' · ');
+  const hunt = isHunt(it);
+  const sub = hunt ? [it.size && 'Size ' + it.size, it.details].filter(Boolean).join(' · ') : [it.size && 'Size ' + it.size, it.details, q > 1 && '×' + q].filter(Boolean).join(' · ');
   const chips = [];
+  if (hunt) chips.push('<span class="chip hi">Deal hunt</span>');
   if (r && r.shipping === 0) chips.push('<span class="chip">Free shipping</span>'); else if (r && r.shipping > 0) chips.push(`<span class="chip">+${money(r.shipping)} ship</span>`);
   (it.promos || []).slice(0, 2).forEach(t => chips.push(`<span class="chip" title="${esc(t)}">${esc(t)}</span>`));
   if (it.cashback_best) chips.push(`<span class="chip hi">Rakuten ${esc(it.cashback_best.pct)}% back at ${esc(it.cashback_best.store)}</span>`);
@@ -430,11 +434,11 @@ function card(it, i) {
     <div class="head"><div class="thumb" aria-hidden="true">${esc((it.name || '?').trim()[0]?.toUpperCase() || '?')}${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>
       <div style="min-width:0"><div class="cat">${esc(it.category || 'Other')}</div><h3><button class="lnk" data-act="open" data-id="${esc(it.id)}">${esc(it.name)}</button></h3><div class="sub">${esc(sub) || '&nbsp;'}</div></div></div>
     ${b ? `<div class="price"><b>${money(p)}</b>${base && base > p ? `<s title="${esc(it.baseline_kind || 'regular price')}">${money(base)}</s>` : ''}${d != null && d >= 1 ? `<span class="drop" title="vs ${esc(it.baseline_kind || 'regular price')}">−${d.toFixed(0)}%</span>` : ''}</div>
-      <div class="store">at ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.store)}</a>` : esc(b.store)}${p !== b.price && b.price != null ? ` · listed ${money(b.price)}` : ''}</div>`
+      ${hunt ? `<div class="store">${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(prodOf(b))}</a>` : esc(prodOf(b))} — ${esc(b.store)}</div>` : `<div class="store">at ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.store)}</a>` : esc(b.store)}${p !== b.price && b.price != null ? ` · listed ${money(b.price)}` : ''}</div>`}`
       : busy ? `<div class="srch"><span class="dot live"></span>Searching stores<i>…</i></div>`
-      : `<div class="store" style="padding:18px 0">${it.status === 'new' ? 'Waiting for the first check' : it.lead ? 'Only unverified prices so far' : 'No confirmed price yet'}</div>`}
+      : `<div class="store" style="padding:18px 0">${it.status === 'new' ? 'Waiting for the first check' : it.lead ? 'Only unverified prices so far' : hunt ? 'No qualifying deals yet' : 'No confirmed price yet'}</div>`}
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
-    ${sparkSVG((it.daily || []).map(x => x.effective ?? x.price))}
+    ${hunt ? '' : sparkSVG((it.daily || []).map(x => x.effective ?? x.price))}
     <div class="acts"><button class="sm pri" data-act="check" data-id="${esc(it.id)}" ${running ? 'disabled' : ''}>Check now</button><button class="sm" data-act="edit" data-id="${esc(it.id)}">Edit</button><button class="sm" data-act="remove" data-id="${esc(it.id)}">Remove</button></div></article>`;
 }
 function render() { renderMeta(); if (!token) { $('#hero').hidden = true; lockView(); return; } renderHero(); view(); }
@@ -453,22 +457,27 @@ document.addEventListener('keydown', e => {
 const find = id => items().find(i => i.id === id);
 function openDetail(id) {
   const it = find(id); if (!it) return;
-  const L = [...(it.latest || [])].sort((a, b) => (b.in_stock !== false) - (a.in_stock !== false) || (eff(a) ?? 1e12) - (eff(b) ?? 1e12)), bs = it.best, p = deal(it), d = dropPct(it);
+  const hunt = isHunt(it), DL = it.deals || [];
+  const L = hunt ? [] : [...(it.latest || [])].sort((a, b) => (b.in_stock !== false) - (a.in_stock !== false) || (eff(a) ?? 1e12) - (eff(b) ?? 1e12)), bs = it.best, p = deal(it), d = dropPct(it);
   openModal(`<button class="x" data-act="close" aria-label="Close">✕</button>
     <div class="kicker">${esc(it.category || 'Other')}</div><h2>${esc(it.name)}</h2>
     <div class="store">${esc([it.size && 'Size ' + it.size, it.details].filter(Boolean).join(' · '))}</div>
     <div class="price" style="margin-top:18px"><b>${money(p)}</b>${baseOf(it) && p != null && baseOf(it) > p ? `<s>${money(baseOf(it))}</s>` : ''}${d != null && d >= 1 ? `<span class="drop">−${d.toFixed(0)}%</span>` : ''}</div>
-    ${bs ? `<div class="store" style="margin-top:6px">Best at ${esc(bs.store)}${it.low90 != null ? ` · 90-day low ${money(it.low90)}` : ''}${it.checked ? ` · checked ${esc(fmtStamp(it.checked))}` : ''}</div>` : ''}
-    <div class="sec-t">Price history · daily effective low</div><div class="chartbox" id="chart"></div>
-    <div class="sec-t">Latest offers</div>
-    ${L.length ? `<div class="tbl"><table><thead><tr><th>Store</th><th class="n">Price</th><th class="n">Shipping</th><th>Promo</th><th class="n">Rakuten</th><th class="n">Effective</th><th>Stock</th><th></th></tr></thead><tbody>${L.map(r => `<tr class="${bs && r.store === bs.store && eff(r) === eff(bs) ? 'best' : ''}">
+    ${bs ? `<div class="store" style="margin-top:6px">${hunt ? esc(prodOf(bs)) + ' — ' : 'Best '}at ${esc(bs.store)}${!hunt && it.low90 != null ? ` · 90-day low ${money(it.low90)}` : ''}${it.checked ? ` · checked ${esc(fmtStamp(it.checked))}` : ''}</div>` : ''}
+    ${hunt ? '' : `<div class="sec-t">Price history · daily effective low</div><div class="chartbox" id="chart"></div>`}
+    <div class="sec-t">${hunt ? 'Top deals right now' : 'Latest offers'}</div>
+    ${hunt ? (DL.length ? `<div class="tbl"><table><thead><tr><th>Product</th><th>Store</th><th class="n">Price</th><th class="n">Was</th><th class="n">% off</th><th></th></tr></thead><tbody>${DL.map((r, n) => `<tr class="${n === 0 ? 'best' : ''}">
+      <td style="max-width:260px;white-space:normal">${esc(r.product || '')}${r.source === 'google' ? ' <span class="chip">via Google</span>' : ''}</td><td>${esc(r.store)}</td><td class="n"><b>${money(r.price)}</b></td><td class="n">${r.regular ? money(r.regular) : '—'}</td>
+      <td class="n">${r.pct_off != null ? '−' + Math.round(r.pct_off) + '%' : '—'}</td><td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="note">No deals yet. Run a check to fill this in.</p>') : ''}
+    ${hunt ? '' : L.length ? `<div class="tbl"><table><thead><tr><th>Store</th><th class="n">Price</th><th class="n">Shipping</th><th>Promo</th><th class="n">Rakuten</th><th class="n">Effective</th><th>Stock</th><th></th></tr></thead><tbody>${L.map(r => `<tr class="${bs && r.store === bs.store && eff(r) === eff(bs) ? 'best' : ''}">
       <td>${esc(r.store)}${r.verified === false ? ' <span class="chip">Unverified</span>' : ''}${r.source === 'google' ? ' <span class="chip">via Google</span>' : ''}</td><td class="n">${money(r.price)}</td><td class="n" title="${esc(r.ship_note || '')}">${shipTxt(r.shipping)}</td>
       <td title="${esc(r.promo || '')}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(r.promo || '—')}</td><td class="n" title="${esc(r.cashback_note || '')}">${r.cashback_pct > 0 ? esc(r.cashback_pct) + '%' : '—'}</td>
       <td class="n"><b>${money(eff(r))}</b></td><td>${r.in_stock === false ? 'Out' : r.in_stock ? 'In stock' : '—'}</td><td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
       : '<p class="note">No offers yet. Run a check to fill this in.</p>'}
-    <p class="note">Effective = price + shipping − cash back.</p>
+    <p class="note">${hunt ? '% off is against each store’s own regular price. Confirm price and size on the store page.' : 'Effective = price + shipping − cash back.'}</p>
     <div class="btnrow" style="margin-top:22px"><button class="pri" data-act="check" data-id="${esc(it.id)}" ${running ? 'disabled' : ''}>Check now</button><button data-act="edit" data-id="${esc(it.id)}">Edit</button><button data-act="remove" data-id="${esc(it.id)}">Remove</button></div>`);
-  bigChart($('#chart'), it.daily || []);
+  if (!hunt) bigChart($('#chart'), it.daily || []);
 }
 function openEdit(id) {
   const it = find(id); if (!it) return;
