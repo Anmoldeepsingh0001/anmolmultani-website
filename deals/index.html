@@ -168,7 +168,7 @@ tr.best td{background:rgba(255,255,255,.05)}
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
-const OWNER = 'Anmoldeepsingh0001', REPO = 'anmolmultani-website', BRANCH = 'main';
+const OWNER = 'Anmoldeepsingh0001', REPO = 'deal-finder', BRANCH = 'main';
 const WATCH = 'deals/data/watchlist.json', SUMMARY = 'deals/data/summary.json', WORKFLOW = 'deal-finder.yml';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const TZ = 'America/Halifax';
@@ -182,7 +182,6 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 let token = DEMO ? 'demo' : store.get('df_token'), S = { items: [], updated: null }, W = [], running = false, pending = {};
 let ui = { filter: 'All', sort: 'drop' }, first = true, lastFocus = null;
 try { pending = JSON.parse(store.get('df_pending') || '{}'); } catch {}
-const isShare = () => new URLSearchParams(location.search).get('deal');
 
 /* ---------- time + clock ---------- */
 const tf = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
@@ -370,7 +369,7 @@ function bigChart(box, daily) {
 
 /* ---------- views ---------- */
 function renderMeta() {
-  const unlocked = !!token && !isShare();
+  const unlocked = !!token;
   $('#meta').innerHTML = unlocked ? `<div class="pills">
       <span class="pill glass"><span class="dot ${running ? 'live' : ''}"></span>${running ? '<b>Searching stores…</b>' : `Next check <b>${esc(fmtStamp(S.next_check))}</b>`}</span>
       <span class="pill glass hide-m">Updated <b>${esc(fmtStamp(S.updated))}</b></span></div>
@@ -378,7 +377,7 @@ function renderMeta() {
     ${S.schedule ? `<div class="kicker">Runs ${esc(S.schedule)}</div>` : ''}` : '<div class="kicker">Private price tracker</div>';
 }
 function renderHero() {
-  const h = $('#hero'); h.hidden = !token || !!isShare(); if (h.hidden || h.dataset.on) return; h.dataset.on = 1;
+  const h = $('#hero'); h.hidden = !token; if (h.hidden || h.dataset.on) return; h.dataset.on = 1;
   h.innerHTML = `<form id="addForm" class="search glass" autocomplete="off">
     <div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <label class="sr" for="q">Product link or name</label><input id="q" type="text" placeholder="Paste a product link or type a product name" enterkeyhint="go" spellcheck="false">
@@ -438,7 +437,7 @@ function card(it, i) {
     ${sparkSVG((it.daily || []).map(x => x.effective ?? x.price))}
     <div class="acts"><button class="sm pri" data-act="check" data-id="${esc(it.id)}" ${running ? 'disabled' : ''}>Check now</button><button class="sm" data-act="edit" data-id="${esc(it.id)}">Edit</button><button class="sm" data-act="remove" data-id="${esc(it.id)}">Remove</button></div></article>`;
 }
-function render() { renderMeta(); if (isShare()) return; if (!token) { $('#hero').hidden = true; lockView(); return; } renderHero(); view(); }
+function render() { renderMeta(); if (!token) { $('#hero').hidden = true; lockView(); return; } renderHero(); view(); }
 
 /* ---------- modal ---------- */
 function openModal(html, narrow) {
@@ -463,12 +462,12 @@ function openDetail(id) {
     <div class="sec-t">Price history · daily effective low</div><div class="chartbox" id="chart"></div>
     <div class="sec-t">Latest offers</div>
     ${L.length ? `<div class="tbl"><table><thead><tr><th>Store</th><th class="n">Price</th><th class="n">Shipping</th><th>Promo</th><th class="n">Rakuten</th><th class="n">Effective</th><th>Stock</th><th></th></tr></thead><tbody>${L.map(r => `<tr class="${bs && r.store === bs.store && eff(r) === eff(bs) ? 'best' : ''}">
-      <td>${esc(r.store)}${r.verified === false ? ' <span class="chip">Unverified</span>' : ''}</td><td class="n">${money(r.price)}</td><td class="n" title="${esc(r.ship_note || '')}">${shipTxt(r.shipping)}</td>
+      <td>${esc(r.store)}${r.verified === false ? ' <span class="chip">Unverified</span>' : ''}${r.source === 'google' ? ' <span class="chip">via Google</span>' : ''}</td><td class="n">${money(r.price)}</td><td class="n" title="${esc(r.ship_note || '')}">${shipTxt(r.shipping)}</td>
       <td title="${esc(r.promo || '')}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(r.promo || '—')}</td><td class="n" title="${esc(r.cashback_note || '')}">${r.cashback_pct > 0 ? esc(r.cashback_pct) + '%' : '—'}</td>
       <td class="n"><b>${money(eff(r))}</b></td><td>${r.in_stock === false ? 'Out' : r.in_stock ? 'In stock' : '—'}</td><td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
       : '<p class="note">No offers yet. Run a check to fill this in.</p>'}
     <p class="note">Effective = price + shipping − cash back.</p>
-    <div class="btnrow" style="margin-top:22px"><button class="pri" data-act="check" data-id="${esc(it.id)}" ${running ? 'disabled' : ''}>Check now</button><button data-act="edit" data-id="${esc(it.id)}">Edit</button>${bs ? `<button data-act="share" data-id="${esc(it.id)}">Share</button>` : ''}<button data-act="remove" data-id="${esc(it.id)}">Remove</button></div>`);
+    <div class="btnrow" style="margin-top:22px"><button class="pri" data-act="check" data-id="${esc(it.id)}" ${running ? 'disabled' : ''}>Check now</button><button data-act="edit" data-id="${esc(it.id)}">Edit</button><button data-act="remove" data-id="${esc(it.id)}">Remove</button></div>`);
   bigChart($('#chart'), it.daily || []);
 }
 function openEdit(id) {
@@ -486,7 +485,7 @@ function openEdit(id) {
 }
 function openKey() {
   openModal(`<button class="x" data-act="close" aria-label="Close">✕</button><div class="kicker">Your key</div><h2>Unlock Deal Finder</h2>
-    <p style="color:var(--mute)">Paste a GitHub fine-grained token for the <b>${esc(REPO)}</b> repo with <b>Contents: Read and write</b> and <b>Actions: Read and write</b>. It is saved only in this browser.
+    <p style="color:var(--mute)">Create a fine-grained GitHub key for the <b>${esc(REPO)}</b> repo with <b>Contents: Read and write</b> and <b>Actions: Read and write</b>, then paste it here. It is saved only in this browser.
     <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create one on GitHub</a>.</p>
     <form id="keyForm" class="form"><div class="full" style="display:flex;gap:8px"><label class="sr" for="tok">GitHub token</label><input id="tok" type="password" placeholder="Paste your key here" autocomplete="off" spellcheck="false" data-focus><button type="button" class="sm" data-act="tokshow">Show</button></div>
     <div class="full btnrow"><button class="pri" type="submit">Unlock</button>${token ? '<button type="button" data-act="lock">Lock this browser</button>' : ''}</div></form>`, true);
@@ -543,18 +542,13 @@ async function removeItem(id) {
   try { await saveWatchlist(l => l.map(i => i.id === id ? { ...i, active: false } : i), `remove ${id}`); closeModal(); render(); toast('Removed'); }
   catch (err) { toast('Error: ' + err.message); }
 }
-async function share(id) {
-  const it = find(id), url = `${location.origin}${location.pathname}?deal=${encodeURIComponent(id)}`, text = `${it.name}: ${money(deal(it))} at ${it.best.store}`;
-  try { if (navigator.share) { await navigator.share({ title: 'Deal', text, url }); return; } } catch { return; }
-  try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Link copied'); } catch { prompt('Copy this link', url); }
-}
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (t) {
     const a = t.dataset.act, id = t.dataset.id;
     if (a === 'open') openDetail(id); else if (a === 'edit') openEdit(id); else if (a === 'check') checkOne(id); else if (a === 'remove') removeItem(id);
     else if (a === 'filter') { ui.filter = t.dataset.v; view(); } else if (a === 'sort') { ui.sort = t.dataset.v; view(); }
-    else if (a === 'all') checkAll(); else if (a === 'key') openKey(); else if (a === 'close') closeModal(); else if (a === 'lock') lock(); else if (a === 'share') share(id);
+    else if (a === 'all') checkAll(); else if (a === 'key') openKey(); else if (a === 'close') closeModal(); else if (a === 'lock') lock();
     else if (a === 'focus') { scrollTo({ top: 0, behavior: 'smooth' }); $('#q')?.focus(); }
     else if (a === 'tokshow') { const i = $('#tok'); i.type = i.type === 'password' ? 'text' : 'password'; t.textContent = i.type === 'password' ? 'Show' : 'Hide'; }
     else if (a === 'opts') { const o = $('#opts'), on = o.classList.toggle('on'); o.firstElementChild.inert = !on; t.setAttribute('aria-expanded', on); if (on) $('#o-size').focus(); }
@@ -566,24 +560,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { const id = e.target.id; if (id === 'addForm') addFromSearch(e); else if (id === 'editForm') saveEdit(e); else if (id === 'keyForm') saveKey(e); });
 
-/* ---------- public share view (?deal=id) ---------- */
-async function shareView(id) {
-  $('#hero').hidden = true;
-  const r = await fetch(`data/summary.json?t=${Date.now()}`).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] }));
-  const it = (r.items || []).find(i => i.id === id), p = it && deal(it);
-  if (!it || p == null) { $('#app').innerHTML = `<section class="lock glass"><div class="orb"></div><h2>Deal Finder</h2><p>That deal isn't available any more.</p></section>`; return; }
-  const b = it.best, base = baseOf(it), reg = base && base > p ? base : null;
-  $('#app').innerHTML = `<section class="lock glass" style="text-align:left;max-width:560px"><div class="kicker">A deal from Anmol</div><h2>${esc(it.name)}</h2>
-    <p>${esc([it.details, it.size && 'Size ' + it.size].filter(Boolean).join(' · '))}</p>
-    <div class="price"><b>${money(p)}</b>${reg ? `<s>${money(reg)}</s><span class="drop">−${Math.round((1 - p / reg) * 100)}%</span>` : ''}</div>
-    <div class="store" style="margin:8px 0 22px">at ${esc(b.store)} · checked ${esc(fmtStamp(b.ts))}</div>
-    ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener"><button class="pri">View deal at ${esc(b.store)}</button></a>` : ''}
-    <p class="fine" style="margin-top:24px">Prices change fast. Check the price and size on the store's page before you buy.</p></section>`;
-}
-
 /* ---------- demo data (localhost + ?demo=1 only) ---------- */
 async function loadDemo() {
-  const real = await fetch(`data/summary.json?t=${Date.now()}`).then(r => r.json()).catch(() => ({ items: [] }));
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const today = new Date(); const daily = (end, start, n) => Array.from({ length: n }, (_, i) => { const dt = new Date(today - (n - 1 - i) * 864e5).toISOString().slice(0, 10), k = i / (n - 1), v = start + (end - start) * k * k + (rnd() - .5) * start * .06; return { date: dt, price: +v.toFixed(2), effective: +(i === n - 1 ? end : v).toFixed(2), store: ['Best Buy', 'Amazon.ca', 'Walmart'][i % 3] }; });
   const rec = (store, price, o = {}) => { const ship = o.ship ?? 0, cb = o.cb ?? 0; return { store, price, regular: o.reg ?? null, url: 'https://example.com/' + store.toLowerCase().replace(/\W/g, ''), title: o.title || '', in_stock: o.stock !== false, verified: true, shipping: ship, ship_note: ship === 0 ? 'Free over $35' : '', promo: o.promo || '', cashback_pct: cb, cashback_note: cb ? `Rakuten ${cb}% (excl. tax)` : '', effective: +(price + (ship || 0) - price * cb / 100).toFixed(2), ts: new Date().toISOString().slice(0, 19) }; };
@@ -597,15 +575,14 @@ async function loadDemo() {
     mk('demo-bag', 'Lululemon Everywhere Belt Bag 1L', 'Clothing', 'Black', 48, [rec('Lululemon', 48, { ship: 0 })], 48),
     { id: 'demo-new', name: 'Aesop Resurrection Hand Balm', details: '', size: '', target: 30, category: 'Other', qty: 1, url: 'https://www.aesop.com/ca/p/body-hand/hand/resurrection-aromatique-hand-balm/', status: 'new', best: null, daily: [], latest: [], added: new Date().toISOString().slice(0, 19), active: true }
   ];
-  S = { updated: new Date(today - 3600e3 * 4).toISOString().slice(0, 19), schedule: '8 am & 8 pm Halifax', next_check: new Date(today.getTime() + 3600e3 * 2).toISOString(), items: [...(real.items || []), ...demo] };
+  S = { updated: new Date(today - 3600e3 * 4).toISOString().slice(0, 19), schedule: '8 am & 8 pm Halifax', next_check: new Date(today.getTime() + 3600e3 * 2).toISOString(), items: demo };
   if (!W.length) W = S.items.map(i => ({ id: i.id, name: i.name, details: i.details, size: i.size, target: i.target, category: i.category, qty: i.qty, url: i.url || '', added: i.added, active: i.active, status: i.status }));
 }
 
 /* ---------- boot ---------- */
-async function refresh() { if (!token || isShare() || $('#scrim').classList.contains('on')) return; const was = JSON.stringify(S) + running; await loadPrivate().catch(() => {}); if (JSON.stringify(S) + running !== was) render(); }
+async function refresh() { if (!token || $('#scrim').classList.contains('on')) return; const was = JSON.stringify(S) + running; await loadPrivate().catch(() => {}); if (JSON.stringify(S) + running !== was) render(); }
 async function boot() {
-  const deal_ = isShare(); renderMeta();
-  if (deal_) return shareView(deal_);
+  renderMeta();
   if (!token) return render();
   try { await loadPrivate(); } catch (e) { $('#hero').hidden = true; $('#app').innerHTML = `<section class="lock glass"><div class="orb"></div><h2>Couldn't load your list</h2><p>${esc(e.message)}</p><button class="pri" data-act="key">Update key</button></section>`; return; }
   first = true; render();
