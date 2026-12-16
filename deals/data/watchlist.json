@@ -20,5 +20,19 @@
     "active": true,
     "category": "Fragrance",
     "qty": 1
+  },
+  {
+    "id": "chunky-sneakers",
+    "name": "chunky sneakers",
+    "url": "",
+    "link": "",
+    "details": "",
+    "size": "",
+    "target": null,
+    "category": "Other",
+    "qty": 1,
+    "added": "2026-12-16T19:25:43",
+    "active": true,
+    "status": "new"
   }
 ]
