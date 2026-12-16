@@ -495,7 +495,8 @@ function openKey() {
 async function saveKey(e) {
   e.preventDefault(); const t = $('#tok').value.trim(); if (!t) return;
   const old = token; token = t;
-  try { const r = await gh(''); if (!(r.permissions && r.permissions.push)) { token = old; toast('That key can only read. Make one with repo + workflow ticked'); return; } store.set('df_token', t); closeModal(); toast('Unlocked'); boot(); }
+  try { const h = await fetch(API, { headers: { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' } }); if (!h.ok) throw 0; const r = await h.json(), sc = h.headers.get('x-oauth-scopes');
+    if (!(r.permissions && r.permissions.push) || (sc !== null && !/\b(public_)?repo\b/.test(sc))) { token = old; toast('That key can only read. Make one with repo + workflow ticked'); return; } store.set('df_token', t); closeModal(); toast('Unlocked'); boot(); }
   catch { token = old; toast('That key did not work'); }
 }
 function lock() { store.set('df_token', null); token = null; S = { items: [] }; W = []; $('#hero').dataset.on = ''; $('#hero').innerHTML = ''; closeModal(); first = true; render(); }
