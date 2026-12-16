@@ -265,7 +265,7 @@ function toast(t) {
 /* ---------- GitHub (unchanged logic) ---------- */
 async function gh(path, opts = {}) {
   const r = await fetch(API + path, { ...opts, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(opts.headers || {}) } });
-  if (!r.ok) throw new Error(`${r.status} ${await r.text().catch(() => '')}`.slice(0, 200));
+  if (!r.ok) throw new Error(r.status === 404 || r.status === 403 ? `${r.status}: your key can't save. Lock this browser and unlock with a key that has repo + workflow ticked` : `${r.status} ${await r.text().catch(() => '')}`.slice(0, 200));
   return r.status === 204 ? null : r.json();
 }
 async function ghRaw(path) {
@@ -495,7 +495,7 @@ function openKey() {
 async function saveKey(e) {
   e.preventDefault(); const t = $('#tok').value.trim(); if (!t) return;
   const old = token; token = t;
-  try { await gh(''); store.set('df_token', t); closeModal(); toast('Unlocked'); boot(); }
+  try { const r = await gh(''); if (!(r.permissions && r.permissions.push)) { token = old; toast('That key can only read. Make one with repo + workflow ticked'); return; } store.set('df_token', t); closeModal(); toast('Unlocked'); boot(); }
   catch { token = old; toast('That key did not work'); }
 }
 function lock() { store.set('df_token', null); token = null; S = { items: [] }; W = []; $('#hero').dataset.on = ''; $('#hero').innerHTML = ''; closeModal(); first = true; render(); }
