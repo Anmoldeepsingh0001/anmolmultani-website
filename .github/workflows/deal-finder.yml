@@ -1,7 +1,11 @@
 name: Deal Finder price check
 
-# Runs only when you hit "Search" on anmolmultani.ca/deals (no schedule, no emails).
+# Runs twice a day (cron 00:00 and 12:00 UTC = 8 am / 8 pm Halifax in winter; an hour
+# earlier by the clock in summer) and when you hit "Search" on anmolmultani.ca/deals.
+# Claude searches the stores, notify.py emails/texts any price drops.
 on:
+  schedule:
+    - cron: '0 0,12 * * *'
   workflow_dispatch:
     inputs:
       item:
@@ -19,7 +23,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     env:
       TZ: America/Halifax
     steps:
@@ -35,21 +39,34 @@ jobs:
           ITEM: ${{ github.event.inputs.item }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then echo "CLAUDE_CODE_OAUTH_TOKEN secret not set"; exit 1; fi
-          if [ -n "$ITEM" ]; then SCOPE="Only check item id '$ITEM'."; else SCOPE="Check ALL items."; fi
-          claude -p "Read .github/deal-finder/CHECK.md and follow it. $SCOPE" \
+          if [ -n "$ITEM" ]; then SCOPE="Only check item id '$ITEM'."; else SCOPE="Check ALL items (this is a scheduled or full run)."; fi
+          claude -p "Read .github/deal-finder/CHECK.md and follow it, starting with step 0. $SCOPE" \
             --allowedTools "WebSearch" "WebFetch" "Read" "Bash(python3 .github/deal-finder/deals.py:*)" \
             || echo "Claude run ended with an error; keeping whatever was recorded"
 
-      - name: Save prices and rebuild page data
+      - name: Save prices
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add deals/data/prices
+          git add deals/data/prices deals/data/watchlist.json
           git diff --cached --quiet || git commit -m "Deal Finder: price check" --quiet
+
+      - name: Send alerts
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          ALERT_SMS_TO: ${{ secrets.ALERT_SMS_TO }}
+        run: python3 .github/deal-finder/notify.py || echo "Alert step ended with an error; continuing"
+
+      - name: Rebuild page data and push
+        run: |
           for i in 1 2 3 4 5; do
+            git add deals/data/alerts.json deals/data/watchlist.json
+            git diff --cached --quiet || git commit -m "Deal Finder: alert log" --quiet
             git pull --rebase --quiet || { git rebase --abort; sleep 10; continue; }
             python3 .github/deal-finder/deals.py summary
-            git add deals/data/summary.json
+            git add deals/data/alerts.json deals/data/summary.json deals/data/watchlist.json
             git diff --cached --quiet || git commit -m "Deal Finder: refresh summary" --quiet
             git push --quiet && exit 0
             sleep 10

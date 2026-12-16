@@ -3,13 +3,17 @@
 
   python3 .github/deal-finder/deals.py list [--item ID]
   python3 .github/deal-finder/deals.py record ITEM --price 149.99 --store "Sporting Life" --url URL \
-        [--regular 219.99] [--title "..."] [--stock yes|no] [--verified yes|no]
+        [--regular 219.99] [--title "..."] [--stock yes|no] [--verified yes|no] \
+        [--shipping 0] [--ship-note "Free over $75"] [--promo "20% off with code X"] \
+        [--cashback 5] [--cashback-note "Rakuten.ca up to 5%"] [--image URL]
+  python3 .github/deal-finder/deals.py update-item ID [--name ..] [--details ..] [--size ..] \
+        [--category ..] [--image URL] [--url URL]     # sets status "ready"
   python3 .github/deal-finder/deals.py check            # buy alerts due (JSON)
   python3 .github/deal-finder/deals.py mark-alerted ITEM PRICE
   python3 .github/deal-finder/deals.py summary          # rebuild deals/data/summary.json for the page
 """
 import argparse, json, os, sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "deals", "data")
@@ -34,6 +38,21 @@ def save(path, obj):
     with open(tmp, "w") as f:
         json.dump(obj, f, indent=2)
     os.replace(tmp, path)
+
+
+def eff(r):
+    """Effective price (price + shipping - cash back); old records fall back to price."""
+    v = r.get("effective")
+    return v if v is not None else r["price"]
+
+
+def next_check():
+    now = datetime.now(timezone.utc)
+    for day in (0, 1):
+        for h in (0, 12):
+            t = (now + timedelta(days=day)).replace(hour=h, minute=0, second=0, microsecond=0)
+            if t > now:
+                return t.isoformat(timespec="seconds")
 
 
 def watchlist():
@@ -63,9 +82,9 @@ def summarize(item_id):
     latest = [r for r in recs if datetime.fromisoformat(r["ts"]) >= newest - timedelta(hours=RUN_WINDOW_H)]
     buyable = [r for r in latest if r.get("in_stock", True)]
     verified = [r for r in buyable if r.get("verified", True)]
-    best = min(verified, key=lambda r: r["price"]) if verified else None
-    lead = min(buyable, key=lambda r: r["price"]) if buyable else None
-    if lead and best and lead["price"] >= best["price"]:
+    best = min(verified, key=eff) if verified else None
+    lead = min(buyable, key=eff) if buyable else None
+    if lead and best and eff(lead) >= eff(best):
         lead = None  # unverified lead only matters if it beats the verified best
 
     cutoff = (datetime.now() - timedelta(days=90)).date().isoformat()
@@ -73,22 +92,23 @@ def summarize(item_id):
     for r in recs:
         d = r["ts"][:10]
         if d >= cutoff and r.get("in_stock", True) and r.get("verified", True):
-            if d not in lows or r["price"] < lows[d]["price"]:
+            if d not in lows or eff(r) < eff(lows[d]):
                 lows[d] = r
-    daily = [{"date": d, "price": lows[d]["price"], "store": lows[d]["store"]} for d in sorted(lows)]
+    daily = [{"date": d, "price": lows[d]["price"], "effective": eff(lows[d]), "store": lows[d]["store"]}
+             for d in sorted(lows)]
 
     regs = [r["regular"] for r in latest if r.get("regular")]
     regular = (best or {}).get("regular") or (max(regs) if regs else None)
     baseline, kind = None, None
     if best:
-        prior = [x["price"] for x in daily if x["date"] < best["ts"][:10]]
+        prior = [x["effective"] for x in daily if x["date"] < best["ts"][:10]]
         if len(prior) >= MIN_DAYS:
             baseline, kind = round(sum(prior) / len(prior), 2), "tracked average"
-        elif regular and regular > best["price"]:
+        elif regular and regular > eff(best):
             baseline, kind = regular, "regular price"
     return {"best": best, "lead": lead, "baseline": baseline, "baseline_kind": kind, "regular": regular,
-            "daily": daily, "latest": sorted(latest, key=lambda r: (not r.get("in_stock", True), r["price"])),
-            "low90": min((x["price"] for x in daily), default=None), "checked": recs[-1]["ts"]}
+            "daily": daily, "latest": sorted(latest, key=lambda r: (not r.get("in_stock", True), eff(r))),
+            "low90": min((x["effective"] for x in daily), default=None), "checked": recs[-1]["ts"]}
 
 
 def check():
@@ -99,7 +119,7 @@ def check():
         best = s["best"]
         if not best:
             continue
-        p, reasons = best["price"], []
+        p, reasons = eff(best), []
         if it.get("target") and p <= it["target"]:
             reasons.append(f"at or under your target of ${it['target']:.2f}")
         if s["baseline"] and p <= s["baseline"] * (1 - DROP):
@@ -110,17 +130,36 @@ def check():
         if prev and datetime.now() - datetime.fromisoformat(prev["ts"]) < timedelta(days=14) and p > prev["price"] * 0.98:
             continue
         others = [r for r in s["latest"] if r is not best and r.get("in_stock", True) and r.get("verified", True)][:3]
-        out.append({"item": it["id"], "name": it["name"], "size": it.get("size"), "price": p, "store": best["store"],
+        out.append({"item": it["id"], "name": it["name"], "size": it.get("size"), "price": best["price"],
+                    "effective": p, "shipping": best.get("shipping"), "ship_note": best.get("ship_note"),
+                    "promo": best.get("promo"), "cashback_pct": best.get("cashback_pct"),
+                    "cashback_note": best.get("cashback_note"), "store": best["store"],
                     "url": best["url"], "title": best.get("title"), "reasons": reasons,
-                    "others": [{"store": r["store"], "price": r["price"], "url": r["url"]} for r in others]})
+                    "others": [{"store": r["store"], "price": r["price"], "effective": eff(r),
+                                "shipping": r.get("shipping"), "promo": r.get("promo"),
+                                "cashback_pct": r.get("cashback_pct"), "url": r["url"]} for r in others]})
     return out
 
 
 def build_summary():
     items = []
     for it in watchlist():
-        items.append({**it, **summarize(it["id"])})
-    save(SUMMARY, {"updated": datetime.now().isoformat(timespec="seconds"), "items": items})
+        s = summarize(it["id"])
+        latest = s["latest"]
+        image = it.get("image") or next((r["image"] for r in [s["best"], s["lead"]] + latest
+                                         if r and r.get("image")), None)
+        promos = []
+        for r in latest:
+            if r.get("promo") and r["promo"] not in promos:
+                promos.append(r["promo"])
+        cb = [r for r in latest if r.get("cashback_pct")]
+        cb_best = None
+        if cb:
+            top = max(cb, key=lambda r: r["cashback_pct"])
+            cb_best = {"pct": top["cashback_pct"], "store": top["store"], "note": top.get("cashback_note")}
+        items.append({**it, **s, "image": image, "promos": promos, "cashback_best": cb_best})
+    save(SUMMARY, {"updated": datetime.now().isoformat(timespec="seconds"),
+                   "schedule": "8 am & 8 pm Halifax", "next_check": next_check(), "items": items})
 
 
 def main():
@@ -132,6 +171,12 @@ def main():
     r.add_argument("--url", required=True); r.add_argument("--regular", type=float)
     r.add_argument("--title", default=""); r.add_argument("--stock", default="yes", choices=["yes", "no"])
     r.add_argument("--verified", default="yes", choices=["yes", "no"])
+    r.add_argument("--shipping", type=float); r.add_argument("--ship-note", default="")
+    r.add_argument("--promo", default=""); r.add_argument("--cashback", type=float)
+    r.add_argument("--cashback-note", default=""); r.add_argument("--image", default="")
+    u = sub.add_parser("update-item"); u.add_argument("item")
+    for k in ("name", "details", "size", "category", "image", "url"):
+        u.add_argument("--" + k)
     sub.add_parser("check"); sub.add_parser("summary")
     m = sub.add_parser("mark-alerted"); m.add_argument("item"); m.add_argument("price", type=float)
     a = ap.parse_args()
@@ -149,11 +194,30 @@ def main():
         rec = {"item": a.item, "ts": datetime.now().isoformat(timespec="seconds"), "price": round(a.price, 2),
                "regular": round(a.regular, 2) if a.regular else None, "store": a.store.strip()[:60],
                "url": a.url.strip(), "title": a.title.strip()[:160], "in_stock": a.stock == "yes",
-               "verified": a.verified == "yes"}
+               "verified": a.verified == "yes",
+               "shipping": round(a.shipping, 2) if a.shipping is not None else None,
+               "ship_note": a.ship_note.strip()[:80] or None, "promo": a.promo.strip()[:120] or None,
+               "cashback_pct": a.cashback, "cashback_note": a.cashback_note.strip()[:80] or None,
+               "image": a.image.strip() or None}
+        rec["effective"] = round(rec["price"] + (rec["shipping"] or 0)
+                                 - rec["price"] * (rec["cashback_pct"] or 0) / 100, 2)
         os.makedirs(PRICES, exist_ok=True)
         with open(os.path.join(PRICES, f"{a.item}.jsonl"), "a") as f:
             f.write(json.dumps(rec) + "\n")
-        print("recorded", rec["store"], rec["price"], "" if rec["verified"] else "(unverified)")
+        print("recorded", rec["store"], rec["price"], "effective", rec["effective"],
+              "" if rec["verified"] else "(unverified)")
+    elif a.cmd == "update-item":
+        items = load(WATCH, [])
+        it = next((i for i in items if i["id"] == a.item), None)
+        if not it:
+            sys.exit(f"unknown item id: {a.item}")
+        for k in ("name", "details", "size", "category", "image", "url"):
+            v = getattr(a, k)
+            if v is not None:
+                it[k] = v.strip()
+        it["status"] = "ready"
+        save(WATCH, items)
+        print("updated", a.item)
     elif a.cmd == "check":
         print(json.dumps(check(), indent=2))
     elif a.cmd == "mark-alerted":
