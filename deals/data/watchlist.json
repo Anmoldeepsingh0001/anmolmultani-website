@@ -33,7 +33,7 @@
     "category": "Other",
     "qty": 1,
     "added": "2026-12-16T19:25:43",
-    "active": true,
+    "active": false,
     "status": "ready"
   },
   {
@@ -110,14 +110,12 @@
     "kind": "hunt",
     "drop": 20,
     "category": "Shoes",
-    "name": "Men's sneakers: Jordan, Nike, New Balance, chunky",
-    "details": "Men's sneakers in stock in size 9, 9.5 or 10: Air Jordan, Nike (Dunk, Air Max, Air Force 1 and similar), New Balance (550, 990, 9060, 2002R and similar) and chunky-style men's sneakers from reputable brands.",
+    "name": "Men's chunky sneakers: New Balance 9060/1906, Adidas Ozweego, Jordan 13 & 6",
+    "details": "MEN'S chunky/dad-style sneakers only, in stock in men's size 9, 9.5 or 10. Wanted: New Balance 9060, 1906, 2002R, 990 and similar chunky NB; Adidas Ozweego and similar chunky Adidas; Air Jordan 13 and Air Jordan 6. EXCLUDE Nike Air Force 1, flat/slim sneakers (Dunks, Sambas etc.), women's and kids' sizes.",
     "brands": [
-      "Jordan",
-      "Nike",
       "New Balance",
       "Adidas",
-      "Asics"
+      "Jordan"
     ],
     "stores": [
       "Nike.com/ca",
@@ -130,7 +128,7 @@
       "SSENSE",
       "Google Shopping"
     ],
-    "size": "9, 9.5 or 10",
+    "size": "Men's 9, 9.5 or 10",
     "target": null,
     "qty": 1,
     "added": "2026-12-16T15:35:37",
@@ -144,7 +142,7 @@
     "drop": 20,
     "category": "Clothing",
     "name": "Men's cotton socks, white or black",
-    "details": "Men's cotton crew or ankle socks, plain white or plain black, no heavy prints (a small logo is fine), multipacks. Reputable brands (Nike, H&M, Zara, Uniqlo, Calvin Klein, Adidas) or well-rated brands with 4.3+ stars and many reviews.",
+    "details": "MEN'S cotton crew or ankle socks, plain white or plain black, no heavy prints (a small logo is fine), multipacks. Reputable brands (Nike, H&M, Zara, Uniqlo, Calvin Klein, Adidas) or well-rated brands with 4.3+ stars and many reviews.",
     "brands": [
       "Nike",
       "H&M",
@@ -176,7 +174,7 @@
     "drop": 20,
     "category": "Clothing",
     "name": "Calvin Klein low-rise trunks",
-    "details": "Calvin Klein men's low-rise trunks, size Medium, single or multipacks (cotton stretch, microfibre or similar).",
+    "details": "Calvin Klein MEN'S low-rise trunks, men's size Medium, single or multipacks (cotton stretch, microfibre or similar).",
     "brands": [
       "Calvin Klein"
     ],
@@ -202,7 +200,7 @@
     "drop": 20,
     "category": "Clothing",
     "name": "Men's barrel jeans, waist 32",
-    "details": "Men's barrel-leg (curved leg) jeans, regular length (not cropped), waist 32, in stock in that size. Reputable brands like Levi's, Abercrombie, Zara, H&M, Uniqlo, AGOLDE, Gap.",
+    "details": "MEN'S barrel-leg (curved leg) jeans, regular length (not cropped), men's waist 32 in stock. Reputable brands like Levi's, Abercrombie, Zara, H&M, Uniqlo, AGOLDE, Gap. No women's.",
     "brands": [
       "Levi's",
       "Abercrombie & Fitch",
@@ -222,7 +220,7 @@
       "SSENSE",
       "Google Shopping"
     ],
-    "size": "W32, regular length",
+    "size": "Men's W32, regular length",
     "target": null,
     "qty": 1,
     "added": "2026-12-16T15:35:37",
@@ -236,7 +234,7 @@
     "drop": 20,
     "category": "Clothing",
     "name": "Baggy washed oversized t-shirts",
-    "details": "Men's baggy, oversized, boxy t-shirts with a washed or vintage-wash look (garment-dyed, acid/stone wash, faded). Plain or small logo.",
+    "details": "MEN'S baggy, oversized, boxy t-shirts with a washed or vintage-wash look (garment-dyed, acid/stone wash, faded). Plain or small logo. Men's size S in stock. No women's.",
     "brands": [
       "Uniqlo",
       "H&M",
@@ -254,7 +252,7 @@
       "Lululemon Canada",
       "Google Shopping"
     ],
-    "size": "M or L",
+    "size": "Men's S",
     "target": null,
     "qty": 1,
     "added": "2026-12-16T15:35:37",
@@ -278,7 +276,7 @@
       "YoungLA",
       "Google Shopping"
     ],
-    "size": "M",
+    "size": "Men's S (tops), M (bottoms)",
     "target": null,
     "qty": 1,
     "added": "2026-12-16T15:35:37",
@@ -292,7 +290,7 @@
     "drop": 20,
     "category": "Clothing",
     "name": "Men's pleated tailored trousers, regular fit",
-    "details": "Men's pleated tailored dress trousers, regular fit (not loose, not baggy, not skinny), waist 32.",
+    "details": "MEN'S pleated tailored dress trousers, regular fit (not loose, not baggy, not skinny), men's waist 32 in stock. No women's.",
     "brands": [
       "Zara",
       "H&M",
@@ -313,10 +311,43 @@
       "COS",
       "Google Shopping"
     ],
-    "size": "W32",
+    "size": "Men's W32",
     "target": null,
     "qty": 1,
     "added": "2026-12-16T15:35:37",
+    "active": true,
+    "status": "ready",
+    "url": ""
+  },
+  {
+    "id": "hunt-chelsea-boots",
+    "kind": "hunt",
+    "drop": 20,
+    "category": "Shoes",
+    "name": "Men's heeled Chelsea boots (brown)",
+    "details": "MEN'S Chelsea boots with a raised/Cuban heel, BROWN (suede or leather) preferred; black only if 30%+ off. Watch the H&M men's heeled Chelsea boots in brown first, then Zara men's heeled Chelsea boots, then similar from Mango, Massimo Dutti, ASOS, Aldo, Steve Madden. Men's size 9, 9.5 or 10 in stock. No women's.",
+    "brands": [
+      "H&M",
+      "Zara",
+      "Mango",
+      "Massimo Dutti",
+      "ASOS",
+      "Aldo",
+      "Steve Madden"
+    ],
+    "stores": [
+      "H&M Canada",
+      "Zara Canada",
+      "Mango Canada",
+      "Massimo Dutti Canada",
+      "ASOS",
+      "Aldo",
+      "Google Shopping"
+    ],
+    "size": "Men's 9, 9.5 or 10",
+    "target": null,
+    "qty": 1,
+    "added": "2026-12-16T15:46:54",
     "active": true,
     "status": "ready",
     "url": ""

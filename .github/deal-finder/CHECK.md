@@ -65,16 +65,22 @@ Read the item's `details`, `brands`, `stores`, `size` and `drop` (alert threshol
 - Search each store in `stores` (its sale/clearance pages and public endpoints), plus Google: `<brand> men <category> sale Canada` and `site:<store domain> <category> sale`. If `stores` is empty, use the store list in section 1 that fits the category.
 - A product must match **all** criteria: brand (when `brands` is set), the category, size available in the user's `size` when sizes apply (check the size is in stock, not just listed), and any colour/style rules in `details`.
 - Reputable brands and sellers only (rating 4+ for unknown brands). Canadian stores, or stores that ship to PEI in CAD.
-- Skip clearance junk, final-sale-only items when `details` says so, refurbished/used, and marketplace third-party sellers.
-- Prefer genuine big drops (20%+). Record the **3 to 8 strongest discounts** per hunt. If fewer than 3 qualify, record fewer; never pad.
+- Skip final-sale items when `details` says so, refurbished/used, and marketplace third-party sellers. Clearance is welcome: record it with the flags below.
+- Sizes are always **men's**. Skip women's and kids' products entirely.
+- Respect each item's `details` exclusions (e.g. "exclude Air Force 1"): never record an excluded model.
+- Prefer deals **20%+ off or marked clearance**. Record **at most 6 per hunt** to save time (strongest first). If fewer qualify, record fewer; never pad.
+- **Keep runs short:** stop searching an item after about 12 searches/fetches.
 
 Record each deal as its own product:
 ```
-python3 .github/deal-finder/deals.py record <hunt-id> --product "Nike Dunk Low Retro Panda (M 9.5)" --price 89.99 --regular 150.00 --store "Foot Locker CA" --url "<product url>" --image "<image url>" --shipping 0 --ship-note "Free over $75" --cashback 3 --cashback-note "Rakuten.ca" --source page --verified yes
+python3 .github/deal-finder/deals.py record <hunt-id> --product "Nike Dunk Low Retro Panda (M 9.5)" --price 89.99 --regular 150.00 --store "Foot Locker CA" --url "<product url>" --image "<image url>" --shipping 0 --ship-note "Free over $75" --cashback 3 --cashback-note "Rakuten.ca" --source page --verified yes --clearance no --final-sale no --size-confirmed yes
 ```
 - `--product` is required for hunts: exact product name plus the variant (colour, size, volume, screen size).
 - `--regular` must be the store's own was/regular/compare-at price shown on the page, endpoint or listing. **Never invent or estimate one.** Skip deals that show no real regular price. The tool computes % off from `--price` and `--regular`.
 - `--url` must be the specific product page (not a category page); the same URL is treated as the same deal across runs.
+- **Clearance / final sale:** when the store labels the item "Clearance" or "Final sale", add `--clearance yes` and/or `--final-sale yes` (default `no`). Flagged deals alert from **10% off** (or with no regular price shown, if clearly marked clearance); `--regular` is still preferred when shown. Never flag an item the store doesn't label that way.
+- **Google deals count:** for hunts, a Google result with a clear store, product, sale price and was price is recorded `--source google --verified yes` (it counts for best and alerts, and the email says "confirm on the store page"). Use `--verified no` only when the price or product is unclear.
+- **Size check:** `--size-confirmed yes|no` (default `yes` for `page`/`api`). Use `--size-confirmed no` whenever you did not confirm the item's size is in stock (always the case for most Google snippets); the email then says "Size not confirmed". Never claim a size is in stock if you didn't see it.
 - Use `--stock no` only for deals you want to note as sold out; the site and alerts ignore them.
 - Shipping, promo and Rakuten.ca cash back as described in section 2. Google-sourced prices follow the same rules as in section 1d.
 - Same safety rules as always: never buy, never sign in, no workarounds for blocks.
