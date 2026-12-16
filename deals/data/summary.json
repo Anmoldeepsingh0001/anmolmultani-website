@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T15:25:32",
+  "updated": "2026-12-16T15:26:14",
   "schedule": "8 am & 8 pm Halifax",
   "next_check": "2026-12-17T00:00:00+00:00",
   "items": [
@@ -204,6 +204,32 @@
       "low90": 179.92,
       "checked": "2026-12-16T14:54:52",
       "image": "https://cdn.shopify.com/s/files/1/0642/6266/8375/files/prada-paradigme.jpg?v=1782236485",
+      "promos": [],
+      "cashback_best": null
+    },
+    {
+      "id": "chunky-sneakers",
+      "name": "chunky sneakers",
+      "url": "",
+      "link": "",
+      "details": "",
+      "size": "",
+      "target": null,
+      "category": "Other",
+      "qty": 1,
+      "added": "2026-12-16T19:25:43",
+      "active": true,
+      "status": "ready",
+      "best": null,
+      "lead": null,
+      "baseline": null,
+      "baseline_kind": null,
+      "regular": null,
+      "daily": [],
+      "latest": [],
+      "low90": null,
+      "checked": null,
+      "image": null,
       "promos": [],
       "cashback_best": null
     }
