@@ -1,12 +1,11 @@
 name: Deal Finder price check
 
-# Runs twice a day (cron 00:00 and 12:00 UTC = 8 am / 8 pm Halifax in winter; an hour
-# earlier by the clock in summer) and when you hit "Search" on anmolmultani.ca/deals.
+# Runs once a day (cron 16:00 UTC = 12 pm Halifax in winter, 1 pm in summer) and when you hit "Search" on anmolmultani.ca/deals.
 # Job "plan" lists the items, job "check" runs Claude once per item (4 at a time) and
 # commits that item's prices, job "finish" emails alerts and rebuilds the page data.
 on:
   schedule:
-    - cron: '0 0,12 * * *'
+    - cron: '0 16 * * *'
   workflow_dispatch:
     inputs:
       item:

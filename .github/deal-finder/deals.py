@@ -149,7 +149,7 @@ def summarize_hunt(recs):
 def next_check():
     now = datetime.now(timezone.utc)
     for day in (0, 1):
-        for h in (0, 12):
+        for h in (16,):
             t = (now + timedelta(days=day)).replace(hour=h, minute=0, second=0, microsecond=0)
             if t > now:
                 return t.isoformat(timespec="seconds")
@@ -335,7 +335,7 @@ def build_summary():
             cb_best = {"pct": top["cashback_pct"], "store": top["store"], "note": top.get("cashback_note")}
         items.append({**it, **s, "history": history(s["daily"], is_hunt(it)), "image": image, "promos": promos, "cashback_best": cb_best})
     save(SUMMARY, {"updated": datetime.now().isoformat(timespec="seconds"),
-                   "schedule": "8 am & 8 pm Halifax", "next_check": next_check(), "items": items})
+                   "schedule": "Daily at 12 pm Halifax", "next_check": next_check(), "items": items})
 
 
 def main():

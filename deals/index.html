@@ -242,13 +242,14 @@ function items() {
 /* ---------- price helpers ---------- */
 const pctv = x => x == null || !isFinite(x) ? null : (Math.abs(x) <= 1 ? x * 100 : +x); // fraction or percent
 const eff = r => r ? (r.effective ?? r.price) : null;
-const deal = it => eff(it.best);
+const shown = it => it.best || it.lead || (it.latest || []).filter(r => r.in_stock !== false && eff(r) != null).sort((a, b) => eff(a) - eff(b))[0] || null; // best confirmed, else best unconfirmed
+const deal = it => eff(shown(it));
 const baseOf = it => { const b = it.baseline ?? it.regular; return b > 0 ? b : null; };
 const isHunt = it => it.kind === 'hunt';
 const prodOf = r => r ? (r.product || r.title || '') : '';
-function dropPct(it) { if (isHunt(it) && it.best?.pct_off != null) return pctv(it.best.pct_off); const p = deal(it), b = baseOf(it); return p != null && b ? (b - p) / b * 100 : null; }
+function dropPct(it) { if (isHunt(it) && shown(it)?.pct_off != null) return pctv(shown(it).pct_off); const p = deal(it), b = baseOf(it); return p != null && b ? (b - p) / b * 100 : null; }
 const urlOf = it => it.url || it.link || '';
-function bestRec(it) { const b = it.best; if (!b) return null; return (it.latest || []).find(r => r.store === b.store && (r.url === b.url || !b.url)) || b; }
+function bestRec(it) { const b = shown(it); if (!b) return null; return (it.latest || []).find(r => r.store === b.store && (r.url === b.url || !b.url)) || b; }
 const shipTxt = v => v == null ? '—' : v === 0 ? 'Free' : money(v);
 const flag = (it, k) => !!(it.best?.[k] || bestRec(it)?.[k]);
 function stats(list) {
@@ -364,14 +365,14 @@ function view() {
   const o = ui.open && list.find(i => i.id === ui.open); if (o) paintChart(o); else ui.open = null;
 }
 function row(it, i) {
-  const b = it.best, p = deal(it), d = dropPct(it), hunt = isHunt(it), q = Number(it.qty) || 1;
+  const b = shown(it), p = deal(it), d = dropPct(it), hunt = isHunt(it), q = Number(it.qty) || 1, unc = b && !it.best;
   const busy = (!b && (running || pending[it.id])) || (pending[it.id] && running);
   const sub = [it.size && 'Size ' + it.size, it.details || (hunt && (it.brands || []).join(', ')), !hunt && q > 1 && '×' + q].filter(Boolean).join(' · ');
   const st = status(it, busy), rk = rakuten(it), open = ui.open === it.id;
   let best;
   if (b) best = hunt ? `${d != null ? MINUS + Math.round(d) + '%' : money(p)}<small> · ${esc(prodOf(b))}</small>` : money(p);
   else best = busy ? '<span class="mu">Searching…</span>' : `<span class="mu">${it.status === 'new' ? 'Waiting' : it.lead ? 'Unverified' : '—'}</span>`;
-  const storeH = b ? `${esc(b.store)}${b.source === 'google' ? '<span class="via">via Google</span>' : ''}` : '<span class="mu">—</span>';
+  const storeH = b ? `${esc(b.store)}${b.source === 'google' ? '<span class="via">via Google</span>' : ''}${unc ? '<span class="via">unconfirmed</span>' : ''}` : '<span class="mu">—</span>';
   const chip = st ? `<span class="chip ${st.c}">${st.t}</span>` : '<span class="mu">—</span>';
   const wk = chg(it, 'week'), mo = chg(it, 'month');
   const m2 = [hunt && b ? esc(prodOf(b)) : '', b ? esc(b.store) : '', b && (wk.txt !== '—' || mo.txt !== '—') ? `wk <span class="${wk.cls}">${wk.txt}</span> · mo <span class="${mo.cls}">${mo.txt}</span>` : '', rk ? esc(rk) : ''].filter(Boolean).join(' · ');
@@ -548,7 +549,7 @@ async function loadDemo() {
     mk('demo-bag', 'Lululemon Everywhere Belt Bag 1L', 'Clothing', 'Black', 48, [rec('Lululemon', 48, { ship: 0, fs: true })], 48),
     { id: 'demo-new', kind: 'product', name: 'Aesop Resurrection Hand Balm', details: '', size: '', target: 30, category: 'Other', qty: 1, url: 'https://www.aesop.com/ca/p/body-hand/hand/resurrection-aromatique-hand-balm/', status: 'new', best: null, daily: [], latest: [], added: new Date().toISOString().slice(0, 19), active: true }
   ];
-  S = { updated: new Date(today - 3600e3 * 4).toISOString().slice(0, 19), schedule: '8 am & 8 pm Halifax', next_check: new Date(today.getTime() + 3600e3 * 2).toISOString(), items: demo };
+  S = { updated: new Date(today - 3600e3 * 4).toISOString().slice(0, 19), schedule: 'Daily at 12 pm Halifax', next_check: new Date(today.getTime() + 3600e3 * 2).toISOString(), items: demo };
   if (!W.length) W = S.items.map(i => ({ id: i.id, kind: i.kind, name: i.name, details: i.details, size: i.size, target: i.target, category: i.category, qty: i.qty, url: i.url || '', added: i.added, active: i.active, status: i.status }));
 }
 
