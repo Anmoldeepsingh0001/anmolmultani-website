@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T14:40:26",
+  "updated": "2026-12-16T14:54:56",
   "schedule": "8 am & 8 pm Halifax",
   "next_check": "2026-12-17T00:00:00+00:00",
   "items": [
@@ -36,30 +36,57 @@
       "active": true,
       "category": "Fragrance",
       "qty": 1,
-      "best": null,
-      "lead": {
+      "best": {
         "item": "prada-paradigme",
-        "ts": "2026-12-16T14:40:22",
-        "price": 195.0,
+        "ts": "2026-12-16T14:54:52",
+        "price": 179.92,
         "regular": null,
-        "store": "Sephora Canada",
-        "url": "https://www.sephora.com/ca/fr/product/prada-paradigme-eau-de-parfum-P517225",
-        "title": "Prada Paradigme Eau de Parfum 100 ml (search result only, page blocked)",
+        "store": "Maximum Fragrance",
+        "url": "https://maximumfragrance.ca/products/prada-paradigme",
+        "title": "Prada Paradigme 100ml (stock not shown in endpoint)",
         "in_stock": true,
-        "verified": false,
+        "verified": true,
+        "source": "api",
         "shipping": null,
         "ship_note": null,
         "promo": null,
         "cashback_pct": null,
         "cashback_note": null,
-        "image": null,
-        "effective": 195.0
+        "image": "https://cdn.shopify.com/s/files/1/0642/6266/8375/files/prada-paradigme.jpg?v=1782236485",
+        "effective": 179.92
       },
+      "lead": null,
       "baseline": null,
       "baseline_kind": null,
       "regular": null,
-      "daily": [],
+      "daily": [
+        {
+          "date": "2026-12-16",
+          "price": 179.92,
+          "effective": 179.92,
+          "store": "Maximum Fragrance"
+        }
+      ],
       "latest": [
+        {
+          "item": "prada-paradigme",
+          "ts": "2026-12-16T14:54:52",
+          "price": 179.92,
+          "regular": null,
+          "store": "Maximum Fragrance",
+          "url": "https://maximumfragrance.ca/products/prada-paradigme",
+          "title": "Prada Paradigme 100ml (stock not shown in endpoint)",
+          "in_stock": true,
+          "verified": true,
+          "source": "api",
+          "shipping": null,
+          "ship_note": null,
+          "promo": null,
+          "cashback_pct": null,
+          "cashback_note": null,
+          "image": "https://cdn.shopify.com/s/files/1/0642/6266/8375/files/prada-paradigme.jpg?v=1782236485",
+          "effective": 179.92
+        },
         {
           "item": "prada-paradigme",
           "ts": "2026-12-16T14:40:22",
@@ -77,11 +104,30 @@
           "cashback_note": null,
           "image": null,
           "effective": 195.0
+        },
+        {
+          "item": "prada-paradigme",
+          "ts": "2026-12-16T14:54:52",
+          "price": 195.0,
+          "regular": null,
+          "store": "Sephora Canada",
+          "url": "https://www.sephora.com/ca/fr/product/prada-paradigme-eau-de-parfum-P517225",
+          "title": "Prada Paradigme EDP 100.6 ml (Google snippet, possibly dated)",
+          "in_stock": true,
+          "verified": false,
+          "source": "google",
+          "shipping": null,
+          "ship_note": null,
+          "promo": null,
+          "cashback_pct": null,
+          "cashback_note": null,
+          "image": null,
+          "effective": 195.0
         }
       ],
-      "low90": null,
-      "checked": "2026-12-16T14:40:22",
-      "image": null,
+      "low90": 179.92,
+      "checked": "2026-12-16T14:54:52",
+      "image": "https://cdn.shopify.com/s/files/1/0642/6266/8375/files/prada-paradigme.jpg?v=1782236485",
       "promos": [],
       "cashback_best": null
     }
