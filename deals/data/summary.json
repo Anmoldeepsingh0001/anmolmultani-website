@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T15:35:37",
+  "updated": "2026-12-16T15:37:02",
   "schedule": "8 am & 8 pm Halifax",
   "next_check": "2026-12-17T00:00:00+00:00",
   "items": [
@@ -368,9 +368,9 @@
       "regular": null,
       "daily": [],
       "latest": [],
-      "low90": null,
-      "checked": null,
       "deals": [],
+      "low90": null,
+      "checked": "2026-12-16T15:36:41",
       "image": null,
       "promos": [],
       "cashback_best": null
