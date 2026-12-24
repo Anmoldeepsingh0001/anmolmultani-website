@@ -9,7 +9,9 @@
     "active": true,
     "category": "Shoes",
     "qty": 1,
-    "drop": 20
+    "drop": 20,
+    "image": "https://images.footlocker.com/is/image/EBFL2/46804506?wid=600&hei=600",
+    "status": "ready"
   },
   {
     "id": "prada-paradigme",
