@@ -185,7 +185,7 @@ def main():
     dry = "--dry-run" in sys.argv
     html_out = sys.argv[sys.argv.index("--html-out") + 1] if "--html-out" in sys.argv[:-1] else None
     user = os.environ.get("GMAIL_USER", "").strip()
-    pw = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    pw = "".join(os.environ.get("GMAIL_APP_PASSWORD", "").split())  # Google shows it with spaces
     to_email = os.environ.get("ALERT_EMAIL_TO", "").strip()
     if not dry and (not user or not pw):
         print("GMAIL_USER / GMAIL_APP_PASSWORD not set; skipping alerts.")
@@ -202,7 +202,16 @@ def main():
     server = None
     if not dry:
         server = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=60)
-        server.login(user, pw)
+        # One method only: login() retries with a second one, and Gmail then hangs up,
+        # which hides the real "password not accepted" reply.
+        server.ehlo()
+        server.user, server.password = user, pw
+        try:
+            server.auth("PLAIN", server.auth_plain)
+        except smtplib.SMTPAuthenticationError as e:
+            print(f"::error::Gmail refused the sign-in ({e.smtp_code}). Re-save GMAIL_USER and GMAIL_APP_PASSWORD.")
+            server.close()
+            return 1
 
     def send(to, subject, body, page):
         m = EmailMessage()

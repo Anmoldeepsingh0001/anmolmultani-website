@@ -1,15 +1,17 @@
 name: Deal Finder price check
 
-# Runs once a day (cron 16:00 UTC = 12 pm Halifax in winter, 1 pm in summer) and when you hit "Search" on anmolmultani.ca/deals.
+# Runs once a day, from 12 pm Halifax, and when you hit "Search" on anmolmultani.ca/deals.
 # Job "plan" lists the items, job "check" runs Claude once per item (4 at a time) and
 # commits that item's prices, job "finish" emails alerts and rebuilds the page data.
 on:
   schedule:
-    - cron: '0 16 * * *'
+    # GitHub starts scheduled runs hours late, so it is asked often; job "plan" lets only
+    # the first one after 12 pm Halifax each day through (the rest stop in seconds).
+    - cron: '7,37 11-22 * * *'
   workflow_dispatch:
     inputs:
       item:
-        description: 'Item id to check (blank = all items)'
+        description: 'Item id to check (blank = all items, "alerts" = only send due emails)'
         required: false
         default: ''
 
@@ -29,14 +31,32 @@ jobs:
     timeout-minutes: 5
     outputs:
       items: ${{ steps.ids.outputs.items }}
+      skip: ${{ steps.gate.outputs.skip }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Once a day, from 12 pm Halifax
+        id: gate
+        if: github.event_name == 'schedule'
+        run: |
+          MARK=deals/data/last-daily.txt; TODAY=$(date +%F)
+          if [ "$(date +%-H)" -lt 12 ] || [ "$(cat $MARK 2>/dev/null)" = "$TODAY" ]; then
+            echo "skip=yes" >> "$GITHUB_OUTPUT"; echo "Not due"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          echo "$TODAY" > $MARK; git add $MARK
+          git commit -m "Deal Finder: daily check started" --quiet
+          git push --quiet || { git pull --rebase --quiet && git push --quiet; }
 
       - name: List item ids
         id: ids
         env:
           ITEM: ${{ github.event.inputs.item }}
+          SKIP: ${{ steps.gate.outputs.skip }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -46,7 +66,7 @@ jobs:
           except (OSError, ValueError):
               wl = []
           active = [i["id"] for i in wl if i.get("active", True)]
-          ids = [item] if item else active
+          ids = [] if item == "alerts" or os.environ.get("SKIP") else [item] if item else active
           print("items=" + json.dumps(ids))
           PY
 
@@ -97,7 +117,7 @@ jobs:
 
   finish:
     needs: [plan, check]
-    if: always() && needs.plan.result == 'success'
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.skip != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -107,13 +127,15 @@ jobs:
           ref: main
 
       - name: Send alerts
+        id: alerts
+        continue-on-error: true
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
         run: |
           git pull --rebase --quiet || true
-          python3 .github/deal-finder/notify.py || echo "Alert step ended with an error; continuing"
+          python3 .github/deal-finder/notify.py
 
       - name: Rebuild page data and push
         run: |
@@ -131,3 +153,7 @@ jobs:
             sleep $((RANDOM % 20 + 5))
           done
           exit 1
+
+      - name: Fail the run if emails did not send
+        if: always() && steps.alerts.outcome == 'failure'
+        run: echo "::error::Deal alert emails were not sent. See the Send alerts step."; exit 1

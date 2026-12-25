@@ -15,6 +15,7 @@
   python3 .github/deal-finder/deals.py summary          # rebuild deals/data/summary.json for the page
 """
 import argparse, json, os, sys
+from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -147,12 +148,11 @@ def summarize_hunt(recs):
 
 
 def next_check():
-    now = datetime.now(timezone.utc)
-    for day in (0, 1):
-        for h in (16,):
-            t = (now + timedelta(days=day)).replace(hour=h, minute=0, second=0, microsecond=0)
-            if t > now:
-                return t.isoformat(timespec="seconds")
+    now = datetime.now(ZoneInfo("America/Halifax"))
+    t = now.replace(hour=12, minute=0, second=0, microsecond=0)
+    if t <= now:
+        t += timedelta(days=1)
+    return t.astimezone(timezone.utc).isoformat(timespec="seconds")
 
 
 def watchlist():
