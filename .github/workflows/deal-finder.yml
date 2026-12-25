@@ -2,7 +2,8 @@ name: Deal Finder price check
 
 # Runs once a day, from 12 pm Halifax, and when you hit "Search" on anmolmultani.ca/deals.
 # Job "plan" lists the items, job "check" runs Claude once per item (4 at a time) and
-# commits that item's prices, job "finish" emails alerts and rebuilds the page data.
+# commits that item's prices, job "finish" rebuilds the page data.
+# Alerts are shown by the Deal Finder app on the Mac, not emailed.
 on:
   schedule:
     # GitHub starts scheduled runs hours late, so it is asked often; job "plan" lets only
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       item:
-        description: 'Item id to check (blank = all items, "alerts" = only send due emails)'
+        description: 'Item id to check (blank = all items)'
         required: false
         default: ''
 
@@ -66,7 +67,7 @@ jobs:
           except (OSError, ValueError):
               wl = []
           active = [i["id"] for i in wl if i.get("active", True)]
-          ids = [] if item == "alerts" or os.environ.get("SKIP") else [item] if item else active
+          ids = [] if os.environ.get("SKIP") else [item] if item else active
           print("items=" + json.dumps(ids))
           PY
 
@@ -126,17 +127,6 @@ jobs:
         with:
           ref: main
 
-      - name: Send alerts
-        id: alerts
-        continue-on-error: true
-        env:
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
-        run: |
-          git pull --rebase --quiet || true
-          python3 .github/deal-finder/notify.py
-
       - name: Rebuild page data and push
         run: |
           git config user.name "github-actions[bot]"
@@ -153,7 +143,3 @@ jobs:
             sleep $((RANDOM % 20 + 5))
           done
           exit 1
-
-      - name: Fail the run if emails did not send
-        if: always() && steps.alerts.outcome == 'failure'
-        run: echo "::error::Deal alert emails were not sent. See the Send alerts step."; exit 1
