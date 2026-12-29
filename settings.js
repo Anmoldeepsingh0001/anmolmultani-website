@@ -8,7 +8,7 @@
 var RATES = [
   { term: '3-Year Fixed',    cat: 'fixed',    pct: '4.69', note: 'Great if you expect rates to drop at renewal' },
   { term: '5-Year Fixed',    cat: 'fixed',    pct: '4.74', note: 'Most popular — payment locked in for five years'  },
-  { term: '5-Year Variable', cat: 'variable', pct: '3.95', note: 'Moves with prime; break costs are usually lower'  }
+  { term: '5-Year Variable', cat: 'variable', pct: '4.20', note: 'Moves with prime; break costs are usually lower'  }
 ];
 
 // 2) YOUR REVIEWS — add or edit here. stars = 1 to 5. Save, refresh.
