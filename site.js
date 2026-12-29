@@ -168,6 +168,17 @@ if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').mat
 (function(){
   var grid = document.getElementById('reviewsGrid');
   if(!grid || typeof REVIEWS === 'undefined') return;
+  // No reviews yet: show a "coming soon" note instead of an empty grid
+  // (the Google reviews code below removes it if google-reviews.json has any).
+  if(!REVIEWS.length){
+    grid.style.display = 'none';
+    var soon = document.createElement('div');
+    soon.className = 'video-review-frame'; soon.id = 'reviewsSoon';
+    soon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+      '<span>Client reviews are coming soon.</span>';
+    grid.parentNode.insertBefore(soon, grid.nextSibling);
+    return;
+  }
   grid.innerHTML = REVIEWS.map(function(rv){
     var s = Math.max(0, Math.min(5, rv.stars || 5));
     var stars = '★★★★★'.slice(0, s) + '☆☆☆☆☆'.slice(0, 5 - s);
@@ -209,6 +220,8 @@ if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').mat
         '</div>';
     }).join('');
     wrap.style.display = '';
+    var soon = document.getElementById('reviewsSoon');
+    if(soon) soon.parentNode.removeChild(soon);
   }).catch(function(){ /* no data yet — stay hidden */ });
 })();
 

@@ -15,17 +15,18 @@ var RATES = [
 //    For a VIDEO review: add a `video` field with a YouTube link (upload the
 //    client's video to YouTube as "Unlisted" first, then paste the link here).
 //    `quote` is optional when a video is present — it shows as a caption if you keep it.
+//    Only add real reviews from real clients, with their permission. While this
+//    list is empty, the Team page shows "Client reviews are coming soon."
 var REVIEWS = [
-  { name: 'Sarah & Dan', detail: 'First-time buyers · Halifax',  stars: 5, quote: 'Anmol made our first purchase feel simple. He explained every step and found us a rate our bank couldn’t match.' },
-  { name: 'Priya M.',    detail: 'Newcomer to Canada · Moncton', stars: 5, quote: 'As a newcomer I was nervous about qualifying. He knew exactly which lenders to approach and got us approved.' },
-  { name: 'James R.',    detail: 'Refinance · Charlottetown',    stars: 5, quote: 'Consolidated our debt and lowered our monthly payment. Honest advice with zero pressure the whole way.' }
+  // Example — copy, uncomment and fill in once you have a real review:
+  // { name: 'Client Name', detail: 'Purchase · City', stars: 5, quote: 'Their words here.' },
   // Example video review — uncomment and fill in once you have one:
   // { name: 'Client Name', detail: 'Purchase · City', stars: 5, video: 'https://www.youtube.com/watch?v=XXXXXXXXXXX' },
 ];
 
 // 3) YOUR CONTACT DETAILS — used across the site and on the downloadable rate sheet.
-//    phone/tel are kept here but temporarily not displayed anywhere on the site
-//    (removed from the footer and Contact section) — re-add the markup when ready.
+//    The phone number shown in the footer and Contact section is written in the
+//    page HTML, so if it changes, update it there too.
 var CONTACT = { phone: '(902) 919-9487', tel: '+19029199487', email: 'info@anmolmultani.ca', photo: 'anmol-headshot.jpg' };
 
 // 4) CONTACT FORM DELIVERY — paste your free Web3Forms access key so form

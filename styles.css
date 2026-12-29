@@ -122,6 +122,9 @@
   .logo-mark .face{position:relative; background:linear-gradient(120deg,#eef0f2 0%,#9199a3 32%,#45494f 62%,#0a0a0b 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
   footer .logo-mark .face{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
   .logo-word{font-family:'Wordmark'; font-weight:300; font-size:1rem; letter-spacing:.14em; text-transform:uppercase}
+  /* "Mortgage Broker" sits on a second, smaller line so the header keeps its width */
+  .logo-word{line-height:1.15; white-space:nowrap; display:inline-block; vertical-align:middle}
+  .logo-word .lw-sub{display:block; font-size:.68em; letter-spacing:.2em; opacity:.75; margin-top:2px}
   .menu{display:flex; gap:26px; list-style:none; margin-left:auto; align-items:center; position:relative}
   .menu > li > a{position:relative; z-index:1; color:var(--ink); text-decoration:none; font-size:.92rem; font-weight:400; opacity:.8; transition:.25s; cursor:pointer}
   .menu > li > a:hover{opacity:1}
